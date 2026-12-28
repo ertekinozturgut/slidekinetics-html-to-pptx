@@ -8,6 +8,7 @@ from xml.sax.saxutils import escape as _e
 from lxml import etree
 from PIL import Image
 from pptx import Presentation
+import video
 from pptx.util import Emu
 from pptx.opc.package import Part
 from pptx.opc.packuri import PackURI
@@ -158,7 +159,9 @@ if TF: MAJ, MIN = TPL['major'] or MAJ, TPL['minor'] or MIN
 face = lambda n, z=None: dict(major='+mj-lt', minor='+mn-lt')[z['theme']] if z and z.get('theme') else '+mj-lt' if n == MAJ else '+mn-lt' if n == MIN else esc(n)
 # ---------- slide writer
 class S:
-    def __init__(s, prs): s.s = prs.slides.add_slide(prs.slide_layouts[0]); s.t = s.s.shapes._spTree; [s.t.remove(x._element) for x in list(s.s.placeholders)]; s.i = 1; s.fx = []; s.sp = set(); s.titled = False; s.log = []; s.thin = []
+    def __init__(s, prs):
+        s.s = prs.slides.add_slide(prs.slide_layouts[0]); s.t = s.s.shapes._spTree; [s.t.remove(x._element) for x in list(s.s.placeholders)]; s.i = 1; s.fx = []; s.sp = set(); s.titled = False; s.log = []; s.thin = []
+        s.videos = {}
     def nid(s): s.i += 1; return s.i
     def xf(s, r, rot=0, flip=False): return f'<a:xfrm{f" rot={Q}{int(rot*60000)%21600000}{Q}" if abs(rot)>.03 else ""}{" flipH="+Q+"1"+Q if flip else ""}><a:off x="{e(r[0])}" y="{e(r[1])}"/><a:ext cx="{max(1,e(r[2]))}" cy="{max(1,e(r[3]))}"/></a:xfrm>'
     def shape(s, name, r, g, f, l, rot=0, eff='', par=None):
@@ -220,6 +223,11 @@ def thick(r):  # a hairline that no screen could show is raised to the thinnest 
     return r
 def draw(s, it, par=None, title=False, over=None):
     k = it['k']; nm = it.get('nm', k)
+    if k == 'video':
+        i = s.nid()
+        video.add_movie(s.s, i, it, IMG, [e(v) for v in it['r']])
+        s.videos[i] = dict(it['video'], step=it.get('born', 0))
+        return i, it['r']
     if k == 'text': return s.text(it, par, title), it['box']
     if k == 'table': return s.table(it, par), it['r']
     if k == 'box': it = dict(it, r=thick(it['r'])); bw = it['bw']; R_ = [it['r'][0] + bw / 2, it['r'][1] + bw / 2, it['r'][2] - bw, it['r'][3] - bw] if bw and it['r'][2] > bw * 2 and it['r'][3] > bw * 2 else it['r']; return s.shape(nm, R_, rgeom4(R_, it['rad4']) if it.get('rad4') else rgeom(R_, max(0, it['rad'] - bw / 2)), fill(over or it['c']) if not it.get('g') or over else gfill(it['g'], it['a']), ln(it['bc'], it['bw'], dash=it.get('bd', '')).replace('<a:round/>', '<a:round/>' if it['rad'] > 1 or it.get('rad4') else '<a:miter lim="800000"/>') if it['bw'] else ln(None, 0), it['rot'], shadow(it.get('sh')), par), it['r']
@@ -236,7 +244,7 @@ def draw(s, it, par=None, title=False, over=None):
         r = bbox(P); mul = lambda c: c and dict(h=c['h'], a=c['a'] * it['o']); return s.shape(nm if it['tag'] == 'path' else it['tag'], r, custom(P, r, not it['fill']), fill(over or mul(it['fill'])), ln(mul(it['st']), it['sw'], it['cap'], it['dash']), par=par), r
 # ---------- timing
 def timing(s):
-    if not s.fx: return ''
+    if not s.fx and not s.videos: return ''
     c = [2]; nid = lambda: (c.__setitem__(0, c[0] + 1), c[0])[1]; T = lambda i: f'<p:tgtEl><p:spTgt spid="{i}"/></p:tgtEl>'; dl = lambda x: f'<p:stCondLst><p:cond delay="{int(x)}"/></p:stCondLst>'; sv = lambda v: f'<p:strVal val="{v}"/>'
     vis = lambda i, v='visible', d=0: f'<p:set><p:cBhvr><p:cTn id="{nid()}" dur="1" fill="hold">{dl(d)}</p:cTn>{T(i)}<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to>{sv(v)}</p:to></p:set>'
     eff = lambda i, f, d, io='in', at=0: f'<p:animEffect transition="{io}" filter="{f}"><p:cBhvr><p:cTn id="{nid()}" dur="{d}">{dl(at)}</p:cTn>{T(i)}</p:cBhvr></p:animEffect>'
@@ -244,7 +252,10 @@ def timing(s):
     def rot(i, segs): return ''.join(f'<p:animRot by="{by}"><p:cBhvr><p:cTn id="{nid()}" dur="{int(d)}" fill="hold"' + (f' accel="{int(ac*100000)}"' if ac else '') + (f' decel="{int(de*100000)}"' if de else '') + f'>{dl(at)}</p:cTn>{T(i)}<p:attrNameLst><p:attrName>r</p:attrName></p:attrNameLst></p:cBhvr></p:animRot>' for at, d, by, ac, de in segs if by)
     def one(f, first, click):
         i, d, k = f['i'], f['dur'], f['kind']; me = nid(); ex = ''
-        if k == 'move':  # everything an object does while entering, in one effect; v = hidden set-up time
+        if k == 'play':
+            pr = (1, 'mediacall', 0)
+            b = video.command(i, 'playFrom(0.0)', s.videos[i]['duration'], nid())
+        elif k == 'move':  # everything an object does while entering, in one effect; v = hidden set-up time
             v = f.get('v', 0); pr = (2, 'entr', 4); b = vis(i, 'visible', v + f.get('show', 0))
             if f.get('fade'): b += eff(i, 'fade', max(1, int(f['fade'][1])), at=v + f['fade'][0])
             if f.get('keys'):
@@ -270,7 +281,8 @@ def timing(s):
         a, b = nid(), nid(); inner = ''.join(one(f, j == 0, st > 0) for j, f in enumerate(sorted((f for f in s.fx if f['step'] == st), key=lambda f: f['at']))); cond = '<p:cond delay="indefinite"/>' + ('' if st else '<p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond>')
         out += f'<p:par><p:cTn id="{a}" fill="hold"><p:stCondLst>{cond}</p:stCondLst><p:childTnLst><p:par><p:cTn id="{b}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>{inner}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>'
     txt = {x.find('.//' + p_ + 'cNvPr').get('id') for x in s.t.iter(p_ + 'sp') if x.find(p_ + 'txBody') is not None}; bd = ''.join(f'<p:bldP spid="{i}" grpId="{g}"{"" if str(i) in txt else " animBg="+Q+"1"+Q}/>' for i, m in bl.items() for g in range(m + 1))
-    return f'<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>{out}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>{f"<p:bldLst>{bd}</p:bldLst>" if bd else ""}</p:timing>'
+    players = ''.join(video.player_xml(i, opts, nid) for i, opts in s.videos.items())
+    return f'<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>{out}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>{players}</p:childTnLst></p:cTn></p:par></p:tnLst>{f"<p:bldLst>{bd}</p:bldLst>" if bd else ""}</p:timing>'
 def transition(kind, ms, d=''):
     if kind == 'none': return None
     t = f'<p:{kind}{d}/>'; return f'<mc:AlternateContent {NS} xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14"><p:transition spd="{"fast" if ms<500 else "med"}" p14:dur="{int(ms)}">{t}</p:transition></mc:Choice><mc:Fallback><p:transition spd="fast">{t}</p:transition></mc:Fallback></mc:AlternateContent>'
@@ -378,7 +390,7 @@ for n, d in enumerate(J['slides']):
     # units in paint order
     runs = []
     for it in items:
-        key = (it['u'], bool(it.get('sc')), it.get('gone'), it.get('born')) if it['u'] is not None and not it['rc'] and not it['rcs'] and not it.get('motion') else None
+        key = (it['u'], bool(it.get('sc')), it.get('gone'), it.get('born')) if it['k'] != 'video' and it['u'] is not None and not it['rc'] and not it['rcs'] and not it.get('motion') else None
         if runs and key and runs[-1][0] == key: runs[-1][1].append(it)
         else: runs.append((key, [it]))
     for key, its in runs:
@@ -456,6 +468,10 @@ for n, d in enumerate(J['slides']):
     if old is not None: el.remove(old)
     t = transition(kind, ms, dr); idx = list(el).index(el.find(p_ + 'clrMapOvr')) + 1
     if t: el.insert(idx, etree.fromstring(t)); idx += 1
+    for i, settings in s.videos.items():
+        if settings['autoplay']:
+            length = settings['duration']
+            s.on(i, 'play', step=settings['step'], dur=length if isinstance(length, int) else 1)
     tm = timing(s)
     if tm: el.insert(idx, X(tm))
     if d.get('notes'): s.s.notes_slide.notes_text_frame.text = d['notes']
@@ -464,7 +480,7 @@ for n, d in enumerate(J['slides']):
         q = x.find('.//' + p_ + 'cNvPr'); f = x.find(p_ + 'xfrm') if x.tag.endswith('graphicFrame') else x[1].find(a_ + 'xfrm')
         if f is not None: pos[int(q.get('id'))] = [int(f.find(a_ + 'off').get('x')), int(f.find(a_ + 'off').get('y')), int(f.find(a_ + 'ext').get('cx')), int(f.find(a_ + 'ext').get('cy'))]
     for o in s.log: o['xfrm'] = pos.get(o['id']); o['grp'] = next((int(g.find('.//' + p_ + 'cNvPr').get('id')) for g in s.t.iter(p_ + 'grpSp') if any(z.get('id') == str(o['id']) for z in g[2:] for z in z.iter(p_ + 'cNvPr'))), None)
-    BJ.append(dict(n=d['n'], objs=s.log, thin=s.thin, back=back['cid'], covered=[z['cid'] for z in d['items'] if mo.covers(z, W, H)] if back['cid'] >= 0 else [], plates=bool(cont), transition=kind, transition_ms=ms if kind != 'none' else 0, base=0 if cont else wait0, lead=V if cont else 0, clicks=len(d['steps']), fx=[dict(i=f['i'], kind=f['kind'], at=f['at'], dur=f['dur'], step=f['step'], loop=bool(f.get('loop'))) for f in s.fx]))
+    BJ.append(dict(n=d['n'], objs=s.log, videos=s.videos, thin=s.thin, back=back['cid'], covered=[z['cid'] for z in d['items'] if mo.covers(z, W, H)] if back['cid'] >= 0 else [], plates=bool(cont), transition=kind, transition_ms=ms if kind != 'none' else 0, base=0 if cont else wait0, lead=V if cont else 0, clicks=len(d['steps']), fx=[dict(i=f['i'], kind=f['kind'], at=f['at'], dur=f['dur'], step=f['step'], loop=bool(f.get('loop'))) for f in s.fx]))
 tp = [r.target_part for r in M.part.rels.values() if r.reltype.endswith('/theme')][0]; t = tp.blob.decode(); THEME.update(hlink=THEME['accent1'], folHlink=THEME['accent2'])
 if TC: THEME = {k: TPL['colors'].get(k) or TPL['colors']['accent1'] for k in th.SLOTS}; [M._element.find(p_ + 'clrMap').set(k, v) for k, v in TPL['clrMap'].items()]
 for k, v in THEME.items(): t = re.sub(rf'<a:{k}>.*?</a:{k}>', f'<a:{k}><a:srgbClr val="{v}"/></a:{k}>', t, flags=re.S)

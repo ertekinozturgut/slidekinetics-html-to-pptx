@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SlideKinetics · MP4 playback</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { background: #edf3fa; color: #102346; font-family: Arial, sans-serif; overflow: hidden; }
+    .slide { position: absolute; width: 1280px; height: 720px; padding: 68px 64px; visibility: hidden; }
+    .active { visibility: visible; }
+    h1 { font-size: 64px; letter-spacing: -2px; margin-bottom: 48px; }
+    .row { display: flex; gap: 32px; }
+    video { display: block; width: 560px; height: 315px; background: #101f42; }
+    h2 { font-size: 36px; margin-top: 26px; }
+    p { font-size: 26px; color: #345271; margin-top: 12px; }
+    #step { margin-top: 24px; font-size: 28px; }
+  </style>
+</head>
+<body>
+  <section class="slide active">
+    <h1>One MP4, two playback modes</h1>
+    <div class="row">
+      <div>
+        <video src="orbit.mp4" autoplay muted loop playsinline aria-label="Orbit on repeat"></video>
+        <h2>Autoplay + loop</h2>
+        <p>Starts when the slide opens.</p>
+      </div>
+      <div>
+        <video controls playsinline aria-label="Orbit on click">
+          <source src="orbit.mp4" type="video/mp4">
+        </video>
+        <h2>Click to play</h2>
+        <p>Click the video to play it once.</p>
+      </div>
+    </div>
+  </section>
+  <section class="slide">
+    <h1>Playback and slide clicks</h1>
+    <div class="row">
+      <div>
+        <video src="orbit.mp4" autoplay muted playsinline></video>
+        <h2>Autoplay once</h2>
+      </div>
+      <div>
+        <video src="orbit.mp4" loop controls playsinline></video>
+        <h2>Click to start a loop</h2>
+      </div>
+    </div>
+    <p id="step">Press Right Arrow to update this line.</p>
+  </section>
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let current = 0;
+    function show(index) {
+      slides[current].querySelectorAll('video').forEach(video => video.pause());
+      slides[current].classList.remove('active');
+      current = index;
+      slides[current].classList.add('active');
+      slides[current].querySelectorAll('video[autoplay]').forEach(video => {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      });
+    }
+    document.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' && current) show(0);
+      if (event.key !== 'ArrowRight') return;
+      if (current === 0) show(1);
+      else document.getElementById('step').textContent = 'Slide clicks and video clicks are independent.';
+    });
+  </script>
+</body>
+</html>

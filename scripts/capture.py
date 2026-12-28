@@ -7,6 +7,7 @@
 import argparse, asyncio, base64, hashlib, io, json, os, pathlib, re, shutil, sys, time, urllib.parse, urllib.request
 from playwright.async_api import async_playwright
 from PIL import Image
+import video
 HERE = pathlib.Path(__file__).parent
 
 def args():
@@ -32,7 +33,7 @@ def across(states, final, restless=()):
     if not states: return final
     # a clock or counter shows other digits in every state: that is no click, so the object is not split up for it
     words = lambda i: re.sub(r'\d+', '#', '|'.join(i.get('lines', []))) if i['cid'] in restless else '|'.join(i.get('lines', []))
-    key = lambda i: (i['cid'], i['k'], i.get('tag', ''), words(i), i.get('how', ''), tuple(r.get('a', 1) > .02 for r in i.get('runs', []))); every = [x['items'] for x in states] + [final]; out = list(final); have = [{key(i) for i in l} for l in every]
+    key = lambda i: (i['cid'], i['k'], i.get('tag', ''), words(i), i.get('how', ''), i.get('video', {}).get('sha256'), tuple(r.get('a', 1) > .02 for r in i.get('runs', []))); every = [x['items'] for x in states] + [final]; out = list(final); have = [{key(i) for i in l} for l in every]
     for j in range(len(states) - 1, -1, -1):
         at = 0
         for it in every[j]:
@@ -139,8 +140,9 @@ async def main():
         if A.only: want = {x for q in A.only.split(',') for x in range(int(q.split('-')[0]) - 1, int(q.split('-')[-1]))}
         # pass 1: record motion, read layout
         pg = await page(True); parents = await pg.evaluate('__cap.parents()'); sid = await pg.evaluate('__cap.slideIds()'); D = []; seen = {}
+        video_cache = {}
         async def shot(it, path, n):
-            how = it['how']; await pg.evaluate('([a,h])=>__cap.iso(a,null,h)', [[it['cid']], how]); x, y, w, h = it['r']; pad = 6 if how != 'box' else 0; cl = [max(0, x - pad), max(0, y - pad), min(W, x + w + pad), min(H, y + h + pad)]
+            how = it['how']; await pg.evaluate('([a,h])=>__cap.iso(a,null,h)', [[it['cid']], how]); x, y, w, h = it['r']; pad = 0 if how in ('box', 'video') else 6; cl = [max(0, x - pad), max(0, y - pad), min(W, x + w + pad), min(H, y + h + pad)]
             if cl[2] - cl[0] < 1 or cl[3] - cl[1] < 1: await pg.evaluate('__cap.iso(null)'); return False
             box = dict(x=cl[0], y=cl[1], width=cl[2] - cl[0], height=cl[3] - cl[1])
             if how == 'gif':
@@ -165,7 +167,13 @@ async def main():
         async def layout(n, k=0):
             L = await pg.evaluate('(()=>{const L=__cap.extract();L.census=__cap.census();return L})()'); keep = []; tag = f'{n+1}' + (f'k{k}' if k else '')
             for q, it in enumerate(L['items']):
-                if it['k'] == 'img':
+                if it['k'] == 'video':
+                    embedded = await video.capture(pg, it, img, video_cache)
+                    if not embedded:
+                        L['warn'].append(f"{it['nm']}: {it['why']} -> picture")
+                    if not await shot(it, img / f's{tag}_{q}.png', n):
+                        continue
+                elif it['k'] == 'img':
                     src = it.pop('src'); it['file'] = seen.get(src)
                     if not it['file']:
                         try:

@@ -34,6 +34,12 @@ Row order: time, transform, rotate, opacity, clip-path, dash offset, visibility,
 
 **Bookkeeping PowerPoint insists on:** every `cTn` id is unique; every effect on a shape has a `grpId` and a matching `p:bldP`; order in the slide is `cSld`, `clrMapOvr`, transition, `timing`.
 
+## Embedded MP4 video
+
+The browser supplies the active video source, duration, autoplay, looping, mute and volume. `video.py` accepts a local path from a local deck, a direct HTTP(S) response, a data URL or a readable file blob. It checks the MP4 container, saves the bytes under their SHA-256 digest and captures a separate still for the poster. It never transcodes the clip. Reusing the clip shares one media part in `ppt/media/`.
+
+Each player has its own `a:videoFile` and `p14:media` relationships to that part. The media clock carries volume, mute and the loop repeat count. Autoplay adds `playFrom(0.0)` to the slide or reveal group. A separate `interactiveSeq` targets the video shape with `togglePause`, so it does not add a slide click. The report reads both relationships, compares the media digest and checks the saved timing. Run the show on the target computer to verify codec support.
+
 ## Scenes that continue
 
 If something outside the slides (sky, horizon, a travelling icon) moves between slides, a normal export jumps. Instead:

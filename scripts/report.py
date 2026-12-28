@@ -37,7 +37,7 @@ def chain(c):
 RL = set(J.get('source', {}).get('restless', [])); txt = lambda i: re.sub(r'\d+', '#', n1(''.join(i['lines']))) if i['cid'] in RL else n1(''.join(i['lines']))  # digits of a running clock do not count
 short = lambda s, n=60: (s[:n - 1] + '…') if s and len(s) > n else (s or '')
 name = lambda it: (it.get('nm') or it.get('el') or it['k']) + (f' “{short(" ".join(it.get("lines") or []), 40)}”' if it.get('lines') else '')
-kindname = {'text': L('metin', 'text'), 'box': L('kutu', 'box'), 'edge': L('kenar çizgisi', 'edge'), 'table': L('tablo', 'table'), 'img': L('resim', 'picture'), 'raster': L('resme çevrilen öğe', 'element turned into a picture'), 'shape': L('çizim', 'drawing'), 'rule': L('ince çizgi', 'thin line'), 'line': L('çizgi', 'line'), 'border': L('kenarlık', 'border')}
+kindname = {'video': 'MP4', 'text': L('metin', 'text'), 'box': L('kutu', 'box'), 'edge': L('kenar çizgisi', 'edge'), 'table': L('tablo', 'table'), 'img': L('resim', 'picture'), 'raster': L('resme çevrilen öğe', 'element turned into a picture'), 'shape': L('çizim', 'drawing'), 'rule': L('ince çizgi', 'thin line'), 'line': L('çizgi', 'line'), 'border': L('kenarlık', 'border')}
 SAY = [(r'the only master', 'dosyadaki tek master'), (r'chosen with --template-master', '--template-master ile seçildi'), (r'most slides of the template use it \((\d+)\)', r'şablondaki slaytların çoğu bunu kullanıyor (\1)'), (r'the first master.*', 'ilk master (şablonda hangisinin kullanıldığını gösteren slayt yok)'), (r'kept with --theme-map', '--theme-map ile korundu'), (r'(\w+) next to .*: reads as a status or data colour', 'kırmızı ve yeşil birlikte: durum ya da veri rengi sayıldı'), (r'no second dark or light.*', 'şablonda benzer parlaklıkta ikinci bir koyu ya da açık renk yok'), (r'a third dark or light tone', 'üçüncü bir koyu ya da açık ton'), (r'a neutral grey.*', 'nötr gri, her temayla uyumlu'), (r'more than six accent.*', 'altıdan fazla vurgu rengi var'), (r'part of a logo or brand mark', 'logo ya da marka öğesi'), (r'its colour changes during.*', 'sunum sırasında renk değiştiriyor, durum bildiriyor'), (r'named as a status element', 'adı durum öğesi olduğunu söylüyor'), (r'asked for with (--\w+)', r'\1 ile istendi'), (r'content is cut off by a scroll box', 'içerik kaydırma kutusunda kesiliyor'), (r'text is cut off by its scroll box', 'metin kaydırma kutusunda kesiliyor'), (r'gradient text', 'renk geçişli yazı'), (r'background image', 'arka plan resmi'), (r'vertical text', 'dikey yazı'), (r'blend mode', 'karıştırma modu'), (r'complex svg', 'karmaşık SVG'), (r'mask', 'maske'), (r'clip-path over text', 'yazı üzerinde kırpma'), (r'image did not load, left out (.*)', r'resim yüklenmedi \1'), (r'no native equivalent', 'PowerPoint’te karşılığı yok'), (r'filter', 'filtre')]
 def say(t):
     for a, b in SAY if TR else []:
@@ -95,12 +95,12 @@ for d, b, s in zip(J['slides'], B['slides'], PS):
             want = ''.join('\n' if z['br'] else z['t'] for z in o['runs']); have = q['text']
             if n1(want.replace('\n', '')) != n1(have.replace('\n', '')) and n1(''.join(o['lines'])) != n1(have.replace('\n', '')): issue('text', 'fail', n, o['born'] or 0, name(o), o['id'], short(want), short(have), L('Metni kaynakla karşılaştırın, sonra yeniden üretin', 'Compare the text with the source, then build again')); viserr += 1
     # effects that were written but are not there any more
-    have = Counter((g, f['id'], f['cls']) for g, G in enumerate([s.auto, *s.clicks]) for f in G); stp = sorted({f['step'] for f in b['fx'] if f['step']}); CLS = dict(move='entr', fade='entr', appear='entr', wipe='entr', vanish='exit', path='path', spin='emph', grow='emph', blink='emph'); lostfx = 0
+    have = Counter((g, f['id'], f['cls']) for g, G in enumerate([s.auto, *s.clicks]) for f in G); stp = sorted({f['step'] for f in b['fx'] if f['step']}); CLS = dict(play='mediacall', move='entr', fade='entr', appear='entr', wipe='entr', vanish='exit', path='path', spin='emph', grow='emph', blink='emph'); lostfx = 0
     if len(s.clicks) != b['clicks']: issue('click', 'fail', n, None, L('tıklama sayısı', 'number of clicks'), None, str(b['clicks']), str(len(s.clicks)), L('build.py’yi yeniden çalıştırın', 'Run build.py again'))
     for k_, c in Counter((f['step'], f['i'], CLS[f['kind']]) for f in b['fx']).items():
         g = k_[0]; m = c - have.get((g, k_[1], k_[2]), 0)
         if m > 0 and k_[1] not in gone:
-            o = next((o for o in b['objs'] if o['id'] == k_[1] or o['grp'] == k_[1]), None); lostfx += m; issue('effect', 'fail', n, g, name(o) if o else f'#{k_[1]}', k_[1], L(f'{c} efekt ({dict(entr="giriş", exit="çıkış", path="hareket yolu", emph="vurgu")[k_[2]]})', f'{c} effect(s) ({dict(entr="entrance", exit="exit", path="motion path", emph="emphasis")[k_[2]]})'), L(f'{c - m} efekt', f'{c - m} effect(s)'), L('Animasyon silinmiş. build.py ile yeniden üretin', 'The animation was removed. Build again'))
+            o = next((o for o in b['objs'] if o['id'] == k_[1] or o['grp'] == k_[1]), None); lostfx += m; issue('effect', 'fail', n, g, name(o) if o else f'#{k_[1]}', k_[1], L(f'{c} efekt ({dict(mediacall="video", entr="giriş", exit="çıkış", path="hareket yolu", emph="vurgu")[k_[2]]})', f'{c} effect(s) ({dict(mediacall="media", entr="entrance", exit="exit", path="motion path", emph="emphasis")[k_[2]]})'), L(f'{c - m} efekt', f'{c - m} effect(s)'), L('Animasyon silinmiş. build.py ile yeniden üretin', 'The animation was removed. Build again'))
     for k, st in enumerate(d['states']):
         t = (d['entry'] if k == 0 else d['steps'][k - 1])['end']; z = s.at(k, max(0, t - (b['base'] if k == 0 else 0)) + b.get('lead', 0) + 400); bad = 0; used = set()
         for i in st['items']:
@@ -359,6 +359,30 @@ for d, b in zip(J['slides'], B['slides']):
     why = {w.split(':')[0]: w.split(': ', 1)[-1].replace(' -> picture', '') for w in d.get('warn', []) if '-> picture' in w}
     for o in b['objs']:
         if o['k'] == 'raster' and not o['stand_in']: RS.append(dict(slide=d['n'], object=o['id'], element=o['el'], reason=o['why'] or why.get(o['el'], ''), asked=o['asked']))
+# Check the saved media, not just the poster or the build log.
+import video
+videos = []
+for slide, d, b in zip(prs.slides, J['slides'], B['slides']):
+    for sid, cfg in b.get('videos', {}).items():
+        expected = {k: cfg[k] for k in ('sha256', 'autoplay', 'loop', 'muted', 'volume')}
+        expected.update(click=True, poster=True)
+        actual = video.inspect_player(slide, sid)
+        mismatches = [k for k, value in expected.items() if actual.get(k) != value]
+        videos.append(dict(slide=d['n'], object=int(sid), step=cfg['step'], **actual, mismatches=mismatches))
+        if mismatches:
+            fields = lambda obj: ', '.join(f'{k}={obj.get(k)}' for k in mismatches)
+            issue('video', 'fail', d['n'], cfg['step'], 'MP4', int(sid), fields(expected), fields(actual),
+                  L('Videoyu kaynaktan yeniden gömün ve oynatmayı kontrol edin.', 'Embed the source again and check playback.'))
+stills = [r for r in RS if r['reason'].startswith('unavailable or unsupported MP4')]
+for r in stills:
+    issue('video', 'warn', r['slide'], None, r['element'], r['object'], 'MP4',
+          L('Sabit kare', 'Still frame'), L('Doğrudan erişilebilen bir MP4 kullanın.', 'Provide a directly accessible MP4.'))
+if videos or stills:
+    good = sum(not v['mismatches'] for v in videos)
+    check('video', L('Gömülü MP4 ve oynatma ayarları', 'Embedded MP4 and playback settings'),
+          'failed' if good < len(videos) else 'partial' if stills else 'passed',
+          L(f'{good}/{len(videos)} video doğrulandı. Sabit kareye dönüşen video sayısı {len(stills)}. Oynatmayı PowerPoint’te sınayın.',
+            f'{good}/{len(videos)} videos verified. {len(stills)} still fallbacks. Test playback in PowerPoint.'), 'xml')
 # ---------------------------------------------------------------- report.json
 ORD = dict(failed=0, partial=1, unverified=2, passed=3, na=4); mand = [c for c in CH.values() if c['mandatory']]; fails = [i for i in I if i['severity'] == 'fail']; code = 1 if any(c['state'] == 'failed' for c in CH.values()) or fails else 0
 verdict = 'failed' if code else 'partial' if any(c['state'] == 'partial' for c in CH.values()) else 'unverified' if any(c['state'] == 'unverified' for c in mand) else 'passed'
@@ -369,12 +393,12 @@ for d, b, s in zip(J['slides'], B['slides'], PS):
     t = {(c['cid'], n1(c['text'])): c for st in d['states'] for c in st['census'] if c['kind'] == 'text' and not c['why']}; dom_text += len(t); cov = [i for st in d['states'] for i in st['items'] if i['k'] in ('text', 'table')]
     for (cid_, _), c in t.items(): ch = set(chain(cid_)); src_text += any(i['cid'] in ch and all(n1(re.sub(r'\d+', '', p) if cid_ in RL else p) in n1(re.sub(r'\d+', '', i.get('text') or '') if cid_ in RL else i.get('text') or ' '.join(i['lines'])) for p in c['parts']) for i in cov)
 xc = sum(len(d['steps']) for d in J['slides']); okx = steps_ok['ok']; vis_ = lambda tag: sum(STEP.get((tag, d['n'], k)) == 'passed' for d in J['slides'] for k in range(1, len(d['steps']) + 1))
-SUM = dict(source_slides=src.get('slides'), output_slides=len(PS), unreachable_slides=missing, texts_in_source=dom_text, texts_editable=src_text, objects=dict(text=num['text'], table=num['table'], shape=num['shape'], picture=num['picture'], group=num['group']), pictures=dict(from_source=num['source_picture'], converted=sum(not r_['asked'] for r_ in RS), requested=sum(bool(r_['asked']) for r_ in RS), carried_scene=num['scene']), clicks=dict(expected=xc, file=okx, libreoffice=vis_('lo') if LO else None, powerpoint=vis_('pp') if PP and PP.get('states') else None), lost=lostc + lostb, font_problems=len({i['expected'] for i in I if i['cat'] in ('font', 'fallback', 'font-missing')}), failed=len(fails), warnings=sum(i['severity'] == 'warn' for i in I))
+SUM = dict(source_slides=src.get('slides'), output_slides=len(PS), unreachable_slides=missing, texts_in_source=dom_text, texts_editable=src_text, objects=dict(text=num['text'], table=num['table'], shape=num['shape'], picture=num['picture'], video=num['video'], group=num['group']), pictures=dict(from_source=num['source_picture'], converted=sum(not r_['asked'] for r_ in RS), requested=sum(bool(r_['asked']) for r_ in RS), carried_scene=num['scene']), clicks=dict(expected=xc, file=okx, libreoffice=vis_('lo') if LO else None, powerpoint=vis_('pp') if PP and PP.get('states') else None), lost=lostc + lostb, font_problems=len({i['expected'] for i in I if i['cat'] in ('font', 'fallback', 'font-missing')}), failed=len(fails), warnings=sum(i['severity'] == 'warn' for i in I))
 OUT.mkdir(parents=True, exist_ok=True)
 for f in ('report.html', 'report.json'): (OUT / f).unlink(missing_ok=True)
 fj = [dict(R, browser=dict(R['browser']), missing=sorted(R['missing']), slides=sorted(R['slides']), first=None) for R in rows.values()]; [f.pop('first') for f in fj]
 now = datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M'); DECK = os.path.basename(A.pptx)
-json.dump(dict(schema=1, tool='slidekinetics report', created=now, deck=DECK, source=os.path.basename(J['run']['deck']), sha256=SHA, run=J['run']['id'], verdict=verdict, exit_code=code, size=dict(w=W, h=H, source=sz.get('source'), reason=sz.get('reason'), mixed=sz.get('mixed', [])), summary=SUM, checks=[dict(key=k, **c) for k, c in CH.items()], issues=I, motion=MOT, fonts=fj, fit=FIT, thin_lines=TLN, pictures=RS, template=T_, steps=[dict(slide=n, step=k, player={'lo': 'LibreOffice', 'pp': 'PowerPoint'}[t], state=v) for (t, n, k), v in STEP.items()]), open(OUT / 'report.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump(dict(schema=1, tool='slidekinetics report', created=now, deck=DECK, source=os.path.basename(J['run']['deck']), sha256=SHA, run=J['run']['id'], verdict=verdict, exit_code=code, size=dict(w=W, h=H, source=sz.get('source'), reason=sz.get('reason'), mixed=sz.get('mixed', [])), summary=SUM, checks=[dict(key=k, **c) for k, c in CH.items()], issues=I, motion=MOT, fonts=fj, fit=FIT, thin_lines=TLN, pictures=RS, videos=videos, template=T_, steps=[dict(slide=n, step=k, player={'lo': 'LibreOffice', 'pp': 'PowerPoint'}[t], state=v) for (t, n, k), v in STEP.items()]), open(OUT / 'report.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 # ---------------------------------------------------------------- report.html: one file, pictures inside, nothing loaded, no script of the source deck
 E = lambda s: html.escape(str(s if s is not None else ''), quote=True)
 def pic(p, trim=False, w=880):

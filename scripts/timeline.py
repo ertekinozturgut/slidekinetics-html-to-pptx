@@ -28,6 +28,8 @@ class Slide:
                     p = z.find(A + 'rPr'); l = p.find(A + 'latin') if p is not None else None; g = lambda n: (lambda q: s.face(q.get('typeface')) if q is not None else None)(p.find(A + n)) if p is not None else None
                     runs.append(dict(t=z.findtext(A + 't') or '', face=s.face(l.get('typeface')) if l is not None else s.face('+mn-lt'), raw=l.get('typeface') if l is not None else None, ea=g('ea'), cs=g('cs'), b=p is not None and p.get('b') == '1', i=p is not None and p.get('i') == '1', sz=int(p.get('sz') or 1800) / 100 if p is not None else 18, spc=int(p.get('spc') or 0) / 100 if p is not None else 0, c=s.colour(p.find(A + 'solidFill')) if p is not None else None))
             bp = x.find(f'{P}txBody/{A}bodyPr'); kind = KIND[t]
+            if kind == 'picture' and x.find('.//' + A + 'videoFile') is not None:
+                kind = 'video'
             if kind == 'shape' and any(z['t'].strip() for z in runs): kind = 'text'
             al = x.find(f'{P}txBody/{A}p/{A}pPr'); ln = x.find(f'{P}spPr/{A}ln')
             s.shapes[i] = dict(id=i, name=q.get('name'), kind=kind, r=r, rot=int(f.get('rot') or 0) / 60000 if f is not None else 0, runs=runs, text=''.join(z['t'] for z in runs), par=par, wrap=bp.get('wrap') if bp is not None else None, al=al.get('algn') if al is not None else None, line=int(ln.get('w') or 0) / 12700 if ln is not None and ln.find(A + 'noFill') is None else 0, xml=x, fill=s.colour(x.find(f'{P}spPr/{A}solidFill'))); s.order.append(i)

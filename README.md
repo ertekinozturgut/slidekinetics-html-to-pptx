@@ -1,8 +1,8 @@
-# SlideKinetics · HTML to PowerPoint with animations
+# SlideKinetics · HTML to PowerPoint with motion capture and embedded MP4
 
-Turn an animated HTML presentation into an **editable PowerPoint (.pptx)**. SlideKinetics plays your deck in Chrome, measures how objects move, and rebuilds supported motion as PowerPoint keyframes and click sequences. Run it locally as a Codex skill or from the command line.
+Convert animated HTML slides to **editable PowerPoint (.pptx)**. SlideKinetics measures CSS and JavaScript motion in Chrome and turns supported movement into **native PowerPoint animations**. It embeds **original MP4 files** with autoplay, looping and click-to-play. Run it locally as a Codex skill or from the command line.
 
-[Download the skill](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/slidekinetics-html-to-pptx.skill) · [Try the example](#try-the-example)
+[Download the skill](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/slidekinetics-html-to-pptx.skill) · [Try the MP4 deck](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/video-demo.pptx) · [Run the example](#try-the-example)
 
 ![An HTML deck in Chrome and its converted PowerPoint show side by side. Three clicks move a parcel and change the heading and time. An edit then changes the İzmir order count in the PowerPoint table.](examples/html-to-powerpoint.gif)
 
@@ -10,10 +10,52 @@ Turn an animated HTML presentation into an **editable PowerPoint (.pptx)**. Slid
 
 [Download the HTML](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch.html) · [Open the PPTX](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch.pptx) · [Get the offline report](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch-report.html)
 
+## How does HTML motion become a PowerPoint animation?
+
+On the first click, the parcel travels **320 pixels**. It starts fast and slows down near the end. SlideKinetics recorded **53 positions** in Chrome and wrote **20 horizontal position keyframes** to the PPTX. Each dot is a browser measurement. Each diamond is a keyframe read back from the file.
+
+![HTML animation to motion capture to PowerPoint. A 320-pixel move becomes a series of 53 browser samples and 20 native position keyframes.](examples/motion-en.svg)
+
+Open the [parcel deck](examples/dispatch.pptx) in PowerPoint and inspect the **Animation Pane**. Each click moves the parcel and updates the status together. [See how motion is measured](references/how-it-works.md)
+
+## Can I embed MP4 in PowerPoint without re-encoding?
+
+**Yes.** SlideKinetics copies the complete MP4 into the PPTX. The preview image is separate. You can send the PowerPoint file on its own and play the embedded clip offline.
+
+![Desktop PowerPoint playing the same embedded MP4 twice. The left planet loops automatically. The right planet waits for a click and plays once.](examples/mp4-playback.gif)
+
+[Download the PowerPoint demo](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/video-demo.pptx) · [Download the HTML](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/test-video.html) · [Download the original MP4](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/orbit.mp4)
+
+Open the PPTX in **Slide Show** mode. The left clip starts immediately and loops. Click the right clip to play it once. On slide 2, click the right clip to start a loop, then press **Right Arrow** to change the text. Video clicks and slide advances are independent. The GIF combines two desktop PowerPoint recordings with a pointer added to mark the click.
+
+| HTML video | PowerPoint playback |
+| --- | --- |
+| `<video src="orbit.mp4" autoplay muted loop></video>` | Starts automatically, stays muted and repeats. |
+| `<video src="orbit.mp4" controls></video>` | Waits for a click on the video and plays once. |
+| `<video src="orbit.mp4" loop controls></video>` | Starts on a click and repeats. Click again to pause. |
+
+**One file, four players.** The two-slide demo contains one copy of the MP4. Its SHA-256 digest matches the original. The report checks the bytes, poster, playback triggers, loop, mute and volume for each player. We also tested all four playback modes in desktop PowerPoint on Windows.
+
+<details>
+<summary>Convert your own HTML video deck</summary>
+
+Use a visible `<video>` with a direct MP4 source or a nested `<source>`. Keep downloaded HTML and MP4 files together. After [installing the dependencies](#run-from-the-command-line), run these commands from the repository root.
+
+```bash
+python scripts/capture.py assets/test-video.html -o video-work
+python scripts/build.py video-work -o video-demo.pptx
+python scripts/report.py video-demo.pptx assets/test-video.html video-work
+```
+
+The original audio and metadata travel with the file, even when muted. A missing or unsupported source can become a still frame with a report warning. Live streams, DRM playback and custom JavaScript controls stay in the browser. Check codec support by playing the presentation on the intended computer.
+
+</details>
+
 ## What changes when you convert HTML to PPTX?
 
 | In the HTML deck | In PowerPoint |
 | --- | --- |
+| MP4 in an HTML video element | Embedded PowerPoint video with independent playback settings. |
 | A CSS transition or a JavaScript-driven move | Measured positions, sizes and rotations become animation keyframes. |
 | A click that reveals, moves, replaces or hides content | Related effects run together in a click group. The presenter controls the pace. |
 | Headings, styled text, lists and simple HTML tables | Edit the wording, change a cell or restyle a title directly in PowerPoint. |
@@ -21,7 +63,7 @@ Turn an animated HTML presentation into an **editable PowerPoint (.pptx)**. Slid
 | Speaker notes in HTML | Presenter notes follow the slide. You can also import notes from JSON or an earlier PPTX. |
 | Canvas, blur, masks and complex visual effects | The affected element can become a picture. A selected loop can be captured as an animated GIF. |
 
-### What the demo verifies
+### What the parcel demo verifies
 
 The [two-slide source](examples/dispatch.html) produced **three click groups, one native table and zero pictures**. The report found all 27 text entries editable, including the table cells. You can inspect the effects in PowerPoint’s Animation Pane.
 
@@ -32,7 +74,7 @@ The GIF pairs separate Chrome and desktop PowerPoint recordings at each advance.
 
 PowerPoint reported click indices 0, 1, 2 and 3 on the first slide, then slide 2. The built-in Windows test could not switch the read-only presentation to windowed mode on this machine, so we recorded the show separately. The downloadable report covers the source, capture and PPTX structure. It marks automated player checks as **not verified**.
 
-In a separate Windows run with Python 3.12, all three bundled self-test decks passed. The seven [acceptance test groups](scripts/acceptance.py) passed 120 checks across two runs. These include missing elements, changed fonts, a removed effect, a running counter beside a real click, and 4:3, 16:9 and portrait layouts.
+In a separate Windows run with Python 3.12, all three bundled self-test decks passed. All 126 checks passed across eight [acceptance test groups](scripts/acceptance.py). The video tests detected both a one-byte change to the MP4 and a removed loop. These include missing elements, changed fonts, a removed effect, a running counter beside a real click, and 4:3, 16:9 and portrait layouts.
 
 </details>
 
@@ -50,15 +92,15 @@ We edited a test copy of slide 2. We removed the label, moved the title **160 pi
 
 ## Try the example
 
-Download the HTML and PPTX above. Open the HTML in a desktop browser at 1280 × 720 or larger. Start the PPTX in Slide Show mode. Press **Right Arrow** in each window three times, then advance once more. In PowerPoint’s editing view, select the İzmir row and change its order count.
+Download the [parcel HTML](examples/dispatch.html) and [PPTX](examples/dispatch.pptx). Open the HTML in a desktop browser at 1280 × 720 or larger. Start the PPTX in Slide Show mode. Press **Right Arrow** in each window three times, then advance once more. In PowerPoint’s editing view, select the İzmir row and change its order count.
 
 ### Use the skill in Codex
 
-Unpack the [`.skill` archive](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/slidekinetics-html-to-pptx.skill) as a ZIP into your project’s `.agents/skills/` directory. The entry point should be `.agents/skills/slidekinetics-html-to-pptx/SKILL.md`. Install the [Python dependencies](#run-from-the-command-line) in the environment Codex uses. [Codex skill locations](https://developers.openai.com/codex/skills/)
+Unpack the [`.skill` archive](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/slidekinetics-html-to-pptx.skill) as a ZIP into your project’s `.agents/skills/` directory. The entry point should be `.agents/skills/slidekinetics-html-to-pptx/SKILL.md`. Install the [Python dependencies](#run-from-the-command-line) in the environment Codex uses. [Codex skill locations](https://developers.openai.com/codex/skills/)
 
 With `slides.html` in your project, try this request.
 
-> Use $slidekinetics-html-to-pptx to convert slides.html to an editable PowerPoint. Keep the click order and speaker notes. Give me the PPTX and a comparison report. Flag any elements that became pictures.
+> Use $slidekinetics-html-to-pptx to convert slides.html to an editable PowerPoint. Capture CSS and JavaScript motion. Embed the original MP4 files. Preserve autoplay, looping, video clicks, slide click order and speaker notes. Give me the PPTX and a comparison report. Flag any elements that became pictures.
 
 ### Run from the command line
 

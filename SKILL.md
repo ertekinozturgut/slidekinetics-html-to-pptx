@@ -1,11 +1,11 @@
 ---
 name: slidekinetics-html-to-pptx
-description: "SlideKinetics converts animated HTML slide decks to PowerPoint: HTML to PPTX with the animations kept and everything editable. It plays a reveal.js or any single-file HTML deck in Chrome, measures how each element moves, and rebuilds it as native text, shapes, tables, keyframes and click steps. Use it whenever someone wants an HTML or web presentation as PowerPoint (.pptx), wants CSS or JavaScript animations kept, or says a converted deck lost its motion or became screenshots. Works for requests and decks in any language: 'HTML sunumu PowerPoint'e çevir', 'animasyonları koruyarak pptx yap', 'convertir HTML a PowerPoint con animaciones', 'HTML-Präsentation in PowerPoint umwandeln', 'convertir une présentation HTML en PowerPoint', 'converter HTML em PowerPoint', 'تحويل عرض HTML إلى PowerPoint', '把HTML演示文稿转成PPT并保留动画', 'HTMLスライドをPowerPointに変換', 'HTML 발표자료를 PPT로 변환'. Not for making a new deck from scratch or for .pptx to HTML."
+description: "SlideKinetics converts HTML presentations to editable PowerPoint (.pptx). Capture CSS and JavaScript motion as native animation keyframes and click steps. Embed original MP4 video with autoplay, looping and click-to-play. Use for reveal.js, single-file HTML or web slide decks, lost animations, embedded video, editable text, shapes and tables, and conversion QA. Works for requests and decks in any language: 'HTML sunumu PowerPoint'e çevir', 'animasyonları koruyarak pptx yap', 'convertir HTML a PowerPoint con animaciones', 'HTML-Präsentation in PowerPoint umwandeln', 'convertir une présentation HTML en PowerPoint', 'converter HTML em PowerPoint', 'تحويل عرض HTML إلى PowerPoint', '把HTML演示文稿转成PPT并保留动画', 'HTMLスライドをPowerPointに変換', 'HTML 발표자료를 PPT로 변환'. Not for making a new deck from scratch or for .pptx to HTML."
 ---
 
 # SlideKinetics | HTML to PPTX
 
-Reading a deck's CSS and guessing matching PowerPoint effects fails: easing, delays, springs and JavaScript motion interact, and small errors break the flow. So **do not translate the code. Play the deck, measure it, and rebuild what was measured.** The scripts do this for any deck, whatever library drives it.
+**Play the deck and measure its motion.** Capture the positions, timing and click order in Chrome. Build the supported motion as native PowerPoint effects. For an accessible MP4, embed the original file and carry over its playback settings.
 
 ```
 HTML deck -> capture.py (plays it, records every frame) -> work/deck.json + pictures -> build.py -> deck.pptx
@@ -38,7 +38,7 @@ set CHROME=D:\Apps\Chrome\Application\chrome.exe
 
 On macOS and Linux: `export CHROME=/path/to/chrome`. `render.sh` needs a bash shell, so on Windows skip it and compare the file in PowerPoint.
 
-First time on a machine, or after changing a script, run `python3 scripts/selftest.py`. It converts three small decks from `assets/` and takes about a minute. After changing how something is captured, built or reported, run `python3 scripts/acceptance.py` too (about 6 minutes, or name one part: `clicks report size fonts theme all rerun`).
+First time on a machine, or after changing a script, run `python3 scripts/selftest.py`. It converts three small decks from `assets/` and takes about a minute. After changing how something is captured, built or reported, run `python3 scripts/acceptance.py` too (about 6 minutes, or name one part: `clicks video report size fonts theme all rerun`).
 
 ## 1. Look before converting
 
@@ -72,6 +72,15 @@ python3 scripts/capture.py deck.html -o work --ignore '.controls,#notes-panel'
 Allow roughly 5 to 15 seconds per slide. For more than about 20 slides run it in the background, so a command time limit does not cut it off.
 
 **Read the notes at the end of the log.** Each names an element that became a picture or was frozen, and why. Those are the places where the result can differ.
+
+### Embed HTML video
+
+Use normal capture for a visible `<video src="clip.mp4">` or a nested `<source>`. Keep the local file at the referenced path or provide a direct, accessible MP4 URL. Use trusted decks and include only media the user intends to share. The entire original file, including audio and metadata, travels with the presentation even when playback is muted.
+
+- `autoplay` or `data-autoplay` starts playback when the slide or its reveal step opens. Otherwise click the video in Slide Show mode to start it.
+- `loop` repeats independently of the start mode. A click on a video toggles playback without advancing the slide. Browser controls and custom scripts stay in the browser.
+- Use `--raster` or `--gif` on the video only when a picture or GIF is explicitly wanted. A missing or unsupported source can leave a still frame. Check the capture warnings and the report.
+- Run `python3 scripts/acceptance.py video` to exercise `assets/test-video.html`. The report checks the captured MP4 against the embedded bytes, poster, triggers, loop and audio settings. Verify actual playback in desktop PowerPoint separately.
 
 ## 3. Build
 
@@ -138,6 +147,7 @@ If neither LibreOffice nor PowerPoint is available, the report still runs. Say t
 
 Send the `.pptx` and `report.html`, and `work/fonts/*.ttf` too if fonts were cut, because PowerPoint for the web and some Mac versions ignore embedded fonts. Tell the user briefly:
 
+- how many videos were embedded, whether any became still frames, and whether playback was tested
 - what became a picture instead of an editable object (from the capture notes)
 - what the report could not verify. Unless PowerPoint itself played the file, ask them to run it once with F5
 - if a template was used: which colours were kept and why, and that layouts and logos were not taken over
@@ -153,6 +163,7 @@ The user wants a PowerPoint deck, not a slideshow of screenshots, so everything 
 | Boxes, borders, radii, gradients, shadows, inline tags | Shapes with theme colours |
 | Data tables | Tables |
 | Inline SVG icons, lines, charts | Freeform shapes |
+| Direct MP4 in an HTML video element | Embedded PowerPoint video with a poster and per-player settings |
 | Images, `object-fit`, crops | Pictures with a native crop |
 | Entrances, springs, stagger, scale, rotation | One entrance effect per object with position, size and rotation keyframes |
 | Clip reveals, line drawing, growing bars | Wipe |
@@ -161,7 +172,7 @@ The user wants a PowerPoint deck, not a slideshow of screenshots, so everything 
 | Slides that push or fade | Push or fade transition |
 | A background that lives on between slides | Continued from the previous slide's last frame |
 
-Pictures are only used for masks, blur and blend modes, gradient text, polygon clips over text, canvas, video frames, embedded pages and cut-off scroll boxes. Do not use `--raster` to hide a bug in text or a layout.
+Pictures are only used for masks, blur and blend modes, gradient text, polygon clips over text, canvas, unavailable video sources, embedded pages and cut-off scroll boxes. Do not use `--raster` to hide a bug in text or a layout.
 
 SVG or canvas charts become shapes or a picture, not PowerPoint charts. If the user wants an editable chart and the numbers are in the HTML, replace that one object with a native chart using python-pptx and say that you did.
 
@@ -169,6 +180,6 @@ SVG or canvas charts become shapes or a picture, not PowerPoint charts. If the u
 
 - Numbers that count up show their final value. A running clock shows one fixed time.
 - Going **back** in PowerPoint to the start of a slide hides objects that animate in or start elsewhere until the next click. PowerPoint does this with every entrance effect.
-- Hover effects and anything the user has to operate are left out.
+- Hover effects, custom JavaScript players, live streams and DRM playback are outside the conversion. MP4 codec support depends on the target PowerPoint installation.
 - Very slow zooms (Ken Burns) may be frozen.
 - Google Slides and Keynote drop some effects on import. This targets desktop PowerPoint.

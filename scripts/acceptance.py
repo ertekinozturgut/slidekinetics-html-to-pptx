@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Repeatable test of the five checked abilities, on the small decks in assets/. Measures results, not source code.
+"""Repeatable test of the conversion features, on the small decks in assets/. Measures results, not source code.
 
-  acceptance.py [clicks report size fonts theme all rerun] [-o folder]      no names: everything, about 6 minutes
+  acceptance.py [clicks video report size fonts theme all rerun] [-o folder]      no names: everything, about 6 minutes
 
 clicks  what a viewer sees after every key press, read from the page itself, against the timeline in the .pptx (and LibreOffice frames if installed)
+video   native MP4, byte identity, player triggers, damaged media and still fallback
 report  a copy with four faults planted in it: one report must name all four with slide and object
 size    4:3, 16:9 and 9:16 without --size, a manual size, 0.5 / 1 / 2 px lines in three kinds, and 0 px that must not appear
 fonts   the same deck with a font that exists, one that does not, and one that is too wide
@@ -15,7 +16,7 @@ HERE = pathlib.Path(__file__).resolve().parent; AS = HERE.parent / 'assets'; sys
 for f in (sys.stdout, sys.stderr):
     try: f.reconfigure(encoding='utf-8', errors='replace')
     except Exception: pass
-ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('what', nargs='*'); ap.add_argument('-o', '--out'); ARG = ap.parse_args(); ALL = ['clicks', 'report', 'size', 'fonts', 'theme', 'all', 'rerun']; WHAT = ARG.what or ALL
+ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('what', nargs='*'); ap.add_argument('-o', '--out'); ARG = ap.parse_args(); ALL = ['clicks', 'video', 'report', 'size', 'fonts', 'theme', 'all', 'rerun']; WHAT = ARG.what or ALL
 if set(WHAT) - set(ALL): sys.exit('unknown test: ' + ', '.join(set(WHAT) - set(ALL)))
 TMP = None if ARG.out else tempfile.TemporaryDirectory(); O = pathlib.Path(ARG.out or TMP.name).resolve(); O.mkdir(parents=True, exist_ok=True); bad = []; RES = []; LO = bool(shutil.which('soffice') and shutil.which('Xvfb') and shutil.which('ffmpeg'))
 def check(ok, what, got=''): print(('  ok    ' if ok else '  FAIL  ') + what + (f'  [{got}]' if got != '' else ''), flush=True); RES.append(dict(ok=bool(ok), what=what, measured=str(got))); ok or bad.append(what); return ok
@@ -55,6 +56,41 @@ def t_clicks():
     for n, k, yes, no in ((0, 0, 'Sipariş alındı', 'Sipariş paketlendi'), (0, 1, 'Sipariş paketlendi', 'Sipariş alındı'), (2, 0, 'Araç hazırlanıyor', 'Araç yola çıktı'), (2, 1, 'Araç yola çıktı', 'Araç hazırlanıyor')): t = [q['text'] for q, _ in shown(S[n], k)]; check(yes in t and no not in t and sum('Geçen süre' in x for x in t) == (n > 0), f'slide {n + 1}, step {k}: “{yes}”')
     c, R, _ = report(p, D, w, *([] if LO else ['--no-play'])); check(c == 0, 'report finds no fault', R['verdict'])
     s = variant('test-counter.html', 'endless.html', **{"if(k<N[i]){k++": "if(i===0){k++;a.textContent='Adım '+k;return}if(k<N[i]){k++"}); c, t = run('capture.py', s, '-o', O / 'endless', '--probe', '--probe-max-s', 25, ok=()); check('stopped after 60 click steps' in t or 'counting stopped after' in t, 'a slide that never ends stops at a limit and says so', next((x.strip() for x in t.splitlines() if 'stopped' in x), t[-200:]))
+# ------------------------------------------------------------------ video
+def t_video():
+    print('video: two slides, four players, one MP4')
+    D = AS / 'test-video.html'
+    original = (AS / 'orbit.mp4').read_bytes()
+    w, p, _ = convert(D, 'video')
+    parts = zones(p)
+    movies = [n for n in parts if n.startswith('ppt/media/') and n.endswith('.mp4')]
+    check(len(movies) == 1 and parts[movies[0]] == original, 'one unmodified MP4 shared across slides', movies)
+    _, slides = tl.load(p)
+    check([len(s.clicks) for s in slides] == [0, 1], 'video triggers do not consume the slide advance')
+    c, result, _ = report(p, D, w, '--no-play')
+    actual = result['videos']
+    check(c == 0 and len(actual) == 4 and all(v['poster'] and v['click'] and not v['mismatches'] for v in actual),
+          'all videos have an embedded file, a poster and a dedicated click trigger')
+    check([(v['autoplay'], v['loop'], v['muted']) for v in actual] ==
+          [(True, True, True), (False, False, False), (True, False, True), (False, True, False)],
+          'autoplay, loop and mute are independent per player')
+    if movies:
+        broken = O / 'video-altered.pptx'
+        parts[movies[0]] = original[:-1] + bytes([original[-1] ^ 1])
+        slide = 'ppt/slides/slide1.xml'
+        parts[slide] = parts[slide].replace(b' repeatCount="indefinite"', b'')
+        with zipfile.ZipFile(broken, 'w') as z:
+            for name, data in parts.items():
+                z.writestr(name, data)
+        c, result, _ = report(broken, D, w, '--no-play')
+        check(c == 1 and any('loop' in v['mismatches'] and 'sha256' in v['mismatches'] for v in result['videos']),
+              'a changed byte and a missing loop are detected')
+        report(p, D, w, '--no-play')
+    missing = variant('test-video.html', 'missing.html', **{'orbit.mp4': 'unavailable-clip.mp4'})
+    w, p, _ = convert(missing, 'video-still')
+    c, result, _ = report(p, missing, w, '--no-play')
+    check(not result['videos'] and len([i for i in result['issues'] if i['cat'] == 'video' and i['severity'] == 'warn']) == 4,
+          'unavailable media produces explicit still-frame warnings')
 # ------------------------------------------------------------------ report
 def t_report():
     print('report: four faults planted in a copy'); from lxml import etree; from pptx import Presentation; D = AS / 'test-deck.html'; w, p, _ = convert(D, 'faults'); q = O / 'faults-broken.pptx'; prs = Presentation(str(p)); A, P = tl.A, tl.P; s1, s2 = prs.slides[0]._element, prs.slides[1]._element

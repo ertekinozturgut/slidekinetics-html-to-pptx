@@ -124,7 +124,20 @@ window.__cap = (() => {
       if (vis && b.width > .04 && b.height > .04) {
         const gif = (C.gif || []).find(x => e.matches(x.sel)); if (gif) { raster(e, 'gif'); out[out.length - 1].gif = gif; return }
         if (C.raster && e.matches(C.raster)) { raster(e, 'tree'); const it = out[out.length - 1]; if (it) { it.why = 'asked for with --raster'; it.asked = 1 } return }
-        const t = e.tagName.toUpperCase(); if (t === 'CANVAS' || t === 'VIDEO' || t === 'IFRAME') { let blank = false; if (t === 'CANVAS') try { const d = e.getContext('2d')?.getImageData(0, 0, e.width, e.height).data; blank = d && !d.some(v => v) } catch (x) { } if (!blank) raster(e, 'tree', t === 'CANVAS' && !here ? '' : t.toLowerCase()); return }
+        const t = e.tagName.toUpperCase();
+        if (t === 'VIDEO') {
+          const source = e.querySelector('source[type^="video/mp4" i], source[src*=".mp4" i]') || e.querySelector('source[src]');
+          const src = e.currentSrc || e.src || source?.src || '';
+          const video = {
+            autoplay: e.autoplay || e.hasAttribute('data-autoplay'),
+            loop: e.loop, muted: e.muted, volume: Math.round(e.volume * 100000),
+            duration: Number.isFinite(e.duration) ? Math.max(1, Math.round(e.duration * 1000)) : 'indefinite'
+          };
+          out.push({...base, k: 'video', how: 'video', src, video, r: [b.x, b.y, b.width, b.height],
+                    alt: e.getAttribute('aria-label') || e.title || ''});
+          return;
+        }
+        if (t === 'CANVAS' || t === 'IFRAME') { let blank = false; if (t === 'CANVAS') try { const d = e.getContext('2d')?.getImageData(0, 0, e.width, e.height).data; blank = d && !d.some(v => v) } catch (x) { } if (!blank) raster(e, 'tree', t === 'CANVAS' && !here ? '' : t.toLowerCase()); return }
         const mask = (c.maskImage && c.maskImage !== 'none') || (c.webkitMaskImage && c.webkitMaskImage !== 'none'); if (!wrap && (mask || (c.filter !== 'none' && !/^drop-shadow/.test(c.filter)) || c.webkitBackgroundClip === 'text')) { raster(e, 'tree', mask ? 'mask' : c.filter !== 'none' ? 'filter' : 'gradient text'); return }
         if (!wrap && /polygon|circle|ellipse|path/.test(c.clipPath)) { raster(e, 'tree', e.textContent.trim() ? 'clip-path over text' : ''); return }
         const bl = x => x && x.mixBlendMode && x.mixBlendMode !== 'normal'; if (!wrap && t !== 'IMG' && !e.textContent.trim() && ([...e.children].some(x => bl(cs(x)) && x.tagName !== 'IMG') || ['::before', '::after'].some(w => { const q = getComputedStyle(e, w); return q.content !== 'none' && bl(q) }))) { raster(e, 'tree', 'blend mode'); return }
@@ -154,7 +167,8 @@ window.__cap = (() => {
   }
   function iso(on, hide, how) { // isolate elements for transparent screenshots
     let st = document.getElementById('__iso'); if (!st) { st = document.createElement('style'); st.id = '__iso'; document.head.append(st) } if (on === null && !hide) { st.textContent = ''; return }
-    const q = i => `[data-cid="${i}"]`; let t = '*{transition:none!important}html,body{background:transparent!important}'; if (on !== null) { t += 'body *{visibility:hidden!important}' + on.map(i => `body ${q(i)}${how === 'tree' ? `,body ${q(i)} *` : ''}{visibility:visible!important}`).join('') } else t = '*{transition:none!important}'; if (hide) { t += hide.map(i => `body ${q(i)}{visibility:hidden!important}`).join(''); if (C.ignore) t += C.ignore.split(',').map(s => `body ${s.trim()}, body ${s.trim()} *`).join(',') + '{visibility:hidden!important}' } st.textContent = t }
+    const q = i => `[data-cid="${i}"]`; let t = '*{transition:none!important}html,body{background:transparent!important}'; if (on !== null) { t += 'body *{visibility:hidden!important}' + on.map(i => `body ${q(i)}${how === 'tree' ? `,body ${q(i)} *` : ''}{visibility:visible!important}`).join('') } else t = '*{transition:none!important}'; if (hide) { t += hide.map(i => `body ${q(i)}{visibility:hidden!important}`).join(''); if (C.ignore) t += C.ignore.split(',').map(s => `body ${s.trim()}, body ${s.trim()} *`).join(',') + '{visibility:hidden!important}' } if (how === 'video') t += 'video::-webkit-media-controls {display:none !important}';
+    st.textContent = t }
   function size() { // everything that can tell how large a slide is meant to be; called in two window sizes
     const px = v => /px$/.test(v) ? parseFloat(v) : 0, box = e => { const c = cs(e); return [e.offsetWidth ?? e.getBoundingClientRect().width, e.offsetHeight ?? e.getBoundingClientRect().height].map((v, i) => v || px(i ? c.height : c.width)) }; let eng = null;
     try { const R = window.Reveal && window.Reveal.getConfig && window.Reveal.getConfig(); if (R && +R.width && +R.height && !(+R.width === 960 && +R.height === 700)) eng = { name: 'reveal.js', w: +R.width, h: +R.height } } catch (x) { }

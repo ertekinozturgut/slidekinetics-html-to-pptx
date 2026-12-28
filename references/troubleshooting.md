@@ -16,7 +16,9 @@
 | An object appears twice | It is outside the slide elements and also inside them. Ignore one |
 | Background jumps between slides | The log should say slides continue the previous scene. If not, the background is probably inside each slide: that is a normal fade |
 | Slide looks wrong after reordering | Continued scenes hold a picture of the old neighbour. Reorder the HTML and rebuild, or build with `--no-scene` |
-| File too large | Usually pictures. Shrink huge PNGs, or avoid `--gif` on large areas |
+| A video became a still frame | Check the capture warning. Supply a complete local MP4 or a direct MP4 URL in a visible HTML video element. Check for `--raster` or `--gif` on the video or its parent. |
+| An embedded video shows a poster | Start Slide Show mode. Click the video itself unless it has autoplay. Check the MP4 on the target computer and review the video check in the report. |
+| File too large | Each distinct MP4 keeps its full size. Reduce the source clip before capture if needed. Shrink huge PNGs and avoid `--gif` on large areas. |
 | Loop is not smooth at the seam | The period differs from the CSS duration. Pass the exact one to `--gif` |
 | Chrome not found | Set `CHROME` to its path (SKILL.md, Setup), or `python3 -m playwright install chromium` |
 | Clicks are missing in `--probe` | The click changes only a canvas or something under `--ignore`. Those cannot be seen: stop ignoring the element, or add a class change in a copy of the HTML |
