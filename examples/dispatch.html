@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dispatch · SlideKinetics example</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { background: #0d162c; font-family: Arial, sans-serif; overflow: hidden; }
+    .slide {
+      position: absolute; width: 1280px; height: 720px; padding: 72px 88px;
+      background: #102346; color: #f5fbff; visibility: hidden; opacity: 0;
+    }
+    .active { visibility: visible; opacity: 1; }
+    .label { font-weight: bold; font-size: 30px; letter-spacing: 3px; color: #74e9d5; }
+    #time { position: absolute; right: 88px; top: 72px; font-size: 32px; color: #c8dcf8; }
+    h1 { margin-top: 36px; font-size: 100px; letter-spacing: -3px; }
+    .track { position: absolute; left: 160px; top: 496px; width: 960px; height: 6px; background: #50729e; }
+    .node { position: absolute; top: 486px; width: 26px; height: 26px; background: #85eee0; border-radius: 50%; }
+    .stop { position: absolute; top: 548px; width: 264px; text-align: center; color: #dceaff; font-size: 34px; }
+    .parcel {
+      position: absolute; left: 88px; top: 332px; width: 144px; height: 116px;
+      border-radius: 10px; background: #ffbd55;
+      transition: transform 850ms cubic-bezier(.22,.8,.22,1);
+    }
+    .tape { position: absolute; left: 57px; width: 30px; height: 38px; background: #d06428; }
+    .tag { position: absolute; left: 16px; top: 60px; width: 56px; height: 36px; background: #fff7e3; }
+    .ink { position: absolute; left: 24px; top: 70px; width: 36px; height: 5px; background: #674129; }
+    .ink.short { top: 81px; width: 22px; }
+    .step1 .parcel { transform: translateX(320px); }
+    .step2 .parcel { transform: translateX(640px); }
+    .step3 .parcel { transform: translateX(960px); }
+    .summary { background: #f3f7fc; color: #102346; }
+    .summary .label { color: #126862; }
+    h2 { font-size: 78px; margin: 28px 0 48px; letter-spacing: -2px; }
+    table { border-collapse: collapse; width: 1104px; font-size: 36px; }
+    th, td { padding: 18px 26px; text-align: right; border-bottom: 2px solid #b0c5d9; }
+    th { color: white; background: #102346; font-size: 32px; }
+    th:first-child, td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+  <section class="slide active">
+    <div class="label">PARCEL &nbsp; / &nbsp; #4028</div>
+    <div id="time">08:15</div>
+    <h1>Order received</h1>
+    <div class="track"></div>
+    <div class="node" style="left:147px"></div>
+    <div class="node" style="left:467px"></div>
+    <div class="node" style="left:787px"></div>
+    <div class="node" style="left:1107px"></div>
+    <div class="stop" style="left:28px">Received</div>
+    <div class="stop" style="left:348px">Packed</div>
+    <div class="stop" style="left:668px">In transit</div>
+    <div class="stop" style="left:988px">Delivered</div>
+    <div class="parcel">
+      <div class="tape"></div>
+      <div class="tag"></div>
+      <div class="ink"></div>
+      <div class="ink short"></div>
+    </div>
+  </section>
+  <section class="slide summary">
+    <div class="label">DISPATCH &nbsp; / &nbsp; DAILY REPORT</div>
+    <h2>Orders by hub</h2>
+    <table>
+      <thead><tr><th>Hub</th><th>Orders</th><th>On time</th></tr></thead>
+      <tbody>
+        <tr><td>İstanbul</td><td>1,204</td><td>98%</td></tr>
+        <tr><td>İzmir</td><td>986</td><td>96%</td></tr>
+        <tr><td>Ankara</td><td>742</td><td>99%</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const states = [
+      ['Order received', '08:15'],
+      ['Packed for pickup', '09:40'],
+      ['Out for delivery', '11:20'],
+      ['Delivered', '14:05']
+    ];
+    let step = 0;
+    function goTo(next) {
+      step = Math.min(states.length, Math.max(0, next));
+      const summary = step === states.length;
+      slides[0].className = summary ? 'slide' : 'slide active step' + step;
+      slides[1].classList.toggle('active', summary);
+      if (!summary) {
+        document.querySelector('h1').textContent = states[step][0];
+        document.getElementById('time').textContent = states[step][1];
+      }
+    }
+    document.addEventListener('keydown', event => {
+      if (event.key === 'ArrowRight') goTo(step + 1);
+      if (event.key === 'ArrowLeft') goTo(step - 1);
+    });
+    document.addEventListener('click', () => goTo(step + 1));
+  </script>
+</body>
+</html>

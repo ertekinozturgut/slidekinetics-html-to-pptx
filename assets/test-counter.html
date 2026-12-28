@@ -1,0 +1,8 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>Sayaç ve tıklama</title><style>*{box-sizing:border-box;margin:0}body{background:#f3f6f4;color:#12332b;font-family:Arial,sans-serif;overflow:hidden}.slide{position:absolute;inset:0;padding:120px;visibility:hidden}.slide.active{visibility:visible}h2{font-size:80px}p{position:absolute;left:120px;top:420px;font-size:56px}.say{top:640px}</style><body>
+<!-- 1: only a text changes. 2: only a counter runs, so there is no click. 3: a counter runs beside a text that a click really changes. -->
+<section class="slide active"><h2>Yalnızca metin değişir</h2><p id="a">Sipariş alındı</p></section>
+<section class="slide"><h2>Yalnızca sayaç çalışır</h2><p class="say" data-say>Geçen süre 0 sn</p></section>
+<section class="slide"><h2>Sayacın yanında tıklama</h2><p id="b">Araç hazırlanıyor</p><p class="say" data-say>Geçen süre 0 sn</p></section>
+<section class="slide"><h2>Bitti</h2></section>
+<script>let i=0,k=0,s=0;const S=[...document.querySelectorAll('.slide')],N=[1,0,1,0];setInterval(()=>{s++;document.querySelectorAll('[data-say]').forEach(e=>e.textContent=`Geçen süre ${s} sn`)},200);
+addEventListener('keydown',e=>{if(e.key!=='ArrowRight')return;if(k<N[i]){k++;if(i===0)a.textContent='Sipariş paketlendi';if(i===2)b.textContent='Araç yola çıktı';return}if(i<S.length-1){S[i].classList.remove('active');S[++i].classList.add('active');k=0}})</script>

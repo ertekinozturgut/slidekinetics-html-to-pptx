@@ -1,0 +1,11 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>Font denetimi</title><style>
+*{box-sizing:border-box;margin:0}body{background:#fbfaf7;color:#1d2421;font-family:Arial,sans-serif;overflow:hidden}.slide{position:absolute;inset:0;padding:90px 120px;visibility:hidden}.slide.active{visibility:visible}
+h2{font-size:72px;line-height:1.15;margin-bottom:36px}p{font-size:38px;line-height:1.4;margin-bottom:28px}.dar{width:420px;padding:18px 20px;background:#e3efe8;font-size:32px}.ara{letter-spacing:4px;font-size:34px}pre{font:30px/1.5 "Courier New",monospace;background:#1d2421;color:#fff;padding:22px 28px;width:900px}
+table{border-collapse:collapse;font-size:32px;table-layout:fixed;width:1100px}td,th{border:1px solid #1d2421;padding:14px 18px;text-align:left}.don{position:absolute;right:260px;top:560px;transform:rotate(-12deg);font-size:44px;font-weight:700}
+</style><body>
+<section class="slide active"><h2>İğdır, İzmir, Şişli, Çağrı</h2><p>ıİğĞşŞçÇöÖüÜ ve <b>kalın yazı</b> ile <i>italik yazı</i> aynı satırda</p><p class="dar">Dar kutudaki Türkçe metin iki satırdan uzun sürebilir</p><p class="ara">HARF ARALIĞI AÇIK SATIR</p><div class="don">Dönmüş yazı</div></section>
+<section class="slide"><h2>Türkçe başlık 中文标题</h2><pre>if (şehir === "İzmir") {
+    gönder("Şişli");
+}</pre><p></p><table><tr><th>İl</th><th>Durum</th></tr><tr><td>Iğdır</td><td>Çağrı alındı, ekip şu an yolda</td></tr><tr><td>Şişli</td><td>Teslim edildi</td></tr></table></section>
+<section class="slide"><h2>Tıklamayla gelen metin</h2><p id="g">İlk görünen metin</p></section>
+<script>let i=0,k=0;const S=[...document.querySelectorAll('.slide')];addEventListener('keydown',e=>{if(e.key!=='ArrowRight')return;if(i===2){if(!k++)g.textContent='Tıklamadan sonra görünen uzun Türkçe metin: Iğdır, Şişli, Çağrı, İzmir, Üsküdar ve Kadıköy';return}S[i].classList.remove('active');S[++i].classList.add('active')})</script>
