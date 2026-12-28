@@ -1,94 +1,74 @@
-# SlideKinetics · Hareket yakalama ve gömülü MP4 ile HTML’den PowerPoint’e
+# SlideKinetics · Animasyonlu HTML sunumlarını PowerPoint’e dönüştür
 
-Animasyonlu HTML sunumlarını **düzenlenebilir PowerPoint dosyalarına (.pptx)** dönüştür. SlideKinetics, CSS ve JavaScript ile hareket eden nesneleri Chrome’da ölçer ve desteklenen hareketleri **PowerPoint’in kendi animasyonlarıyla** oluşturur. **Özgün MP4 dosyalarını** otomatik oynatma, döngü ve tıklamayla başlatma ayarlarıyla birlikte sunuma gömer. Codex skill’i olarak veya komut satırından çalışır.
+SlideKinetics, HTML sunumunu **düzenlenebilir bir PowerPoint dosyasına (.pptx)** dönüştürür. Desteklenen CSS ve JavaScript animasyonlarını ve tıklama sırasını korur. PowerPoint’te metinleri, şekilleri ve tablo hücrelerini düzenleyebilir, dönüşümde nelerin değiştiğini çevrimdışı raporda görebilirsin.
 
-[Skill’i indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/slidekinetics-html-to-pptx.skill) · [MP4 örneğini indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/video-demo.pptx) · [Teslimat örneğini incele](assets/demo-tr.html)
+[Codex skill’ini indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/slidekinetics-html-to-pptx.skill) · [Codex’te kullan](#codexte-nasıl-kullanılır) · [Komut satırında çalıştır](#komut-satırında-teslimat-örneğini-çalıştır)
 
 ![Solda Chrome’daki HTML sunumu, sağda masaüstü PowerPoint. Üç tıklamayla paket ilerliyor, başlık ve saat değişiyor. Son karede PowerPoint kopyasındaki İzmir satırı düzenleniyor.](examples/html-to-powerpoint.gif)
 
-**Sarı paketi takip et.** Üç tıklamada paket teslim ediliyor. Dördüncü ilerlemede tablo açılıyor. Son karede PowerPoint kopyasındaki İzmir sipariş sayısını **986’dan 1.015’e** çıkardık. HTML’deki değer hâlâ 986.
+**Sarı paketi takip et.** Üç tıklamada paket teslim ediliyor. Bir kez daha ilerleyince tablo açılıyor. Son karede PowerPoint kopyasındaki İzmir sipariş sayısını **986’dan 1.015’e** çıkardık. HTML’deki değer hâlâ 986.
 
-[HTML kaynağını indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch.html) · [PPTX’i indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch.pptx) · [Örnek raporu indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch-report.html)
-
-## HTML’deki hareket PowerPoint animasyonuna nasıl dönüşüyor?
-
-İlk tıklamada paket **320 piksel** ilerliyor. Hızlı başlıyor ve hedefine yaklaşırken yavaşlıyor. SlideKinetics bu hareket için Chrome’da **53 konum ölçtü** ve PowerPoint’e **20 yatay konum anahtar karesi** yazdı. Grafikteki noktalar tarayıcı ölçümlerini, baklavalar PPTX dosyasından okunan anahtar kareleri gösteriyor.
-
-![HTML animasyonundan PowerPoint’e hareket aktarımı. 320 piksellik yoldan alınan 53 ölçüm, 20 anahtar kareye dönüşüyor.](examples/motion-tr.svg)
-
-[Paket örneğini](examples/dispatch.pptx) PowerPoint’te açıp **Animasyon Bölmesi**’ni incele. Her tıklamada paketin hareketiyle teslimat durumu birlikte değişiyor. [Hareket ölçümünün ayrıntıları](references/how-it-works.md)
-
-## MP4, yeniden kodlanmadan PowerPoint’e gömülüyor mu?
-
-**Evet.** SlideKinetics, MP4 dosyasının tamamını PPTX’in içine kopyalar. Önizleme karesi ayrı tutulur. Sunumu tek dosya olarak gönderebilir ve videoyu çevrimdışı oynatabilirsin.
-
-![Masaüstü PowerPoint’te aynı MP4 solda otomatik başlayıp tekrarlanıyor, sağda tıklamayı bekliyor ve bir kez oynuyor.](examples/mp4-playback.gif)
-
-[PowerPoint örneğini indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/video-demo.pptx) · [HTML’yi indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/test-video.html) · [Özgün MP4’ü indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/orbit.mp4)
-
-PPTX’i **Slayt Gösterisi** modunda aç. Soldaki klip otomatik başlar ve döngüye girer. Sağdaki videoya tıkladığında klip bir kez oynar. İkinci slaytta sağdaki videoya tıklayarak döngüyü başlat, ardından **sağ ok** tuşuyla metni değiştir. Videoya tıklamak slaydı ilerletmez. GIF’te masaüstü PowerPoint’ten aldığımız iki kaydı birleştirdik ve tıklama anına bir işaretçi ekledik.
-
-| HTML’deki video | PowerPoint’te oynatma |
-| --- | --- |
-| `<video src="orbit.mp4" autoplay muted loop></video>` | Otomatik başlar, sessiz oynar ve tekrar eder. |
-| `<video src="orbit.mp4" controls></video>` | Videoya tıklayınca bir kez oynar. |
-| `<video src="orbit.mp4" loop controls></video>` | Tıklayınca döngüye girer. Tekrar tıklayınca duraklar. |
-
-**Tek dosya, dört oynatıcı.** İki slaytlık örnekte MP4’ün tek kopyası var. SHA-256 özeti özgün dosyayla aynı. Rapor her video için dosya içeriğini, önizlemeyi, başlatma ayarlarını, döngüyü, sessiz modu ve ses düzeyini kontrol eder. Dört oynatma biçimini Windows’ta masaüstü PowerPoint ile ayrıca sınadık.
-
-<details>
-<summary>Kendi videolu HTML sunumunu dönüştür</summary>
-
-Görünür bir `<video>` öğesinde doğrudan MP4 adresi veya iç içe bir `<source>` öğesi kullan. İndirdiğin HTML ile MP4’ü aynı klasöre koy. Bağımlılıkları kurduktan sonra deponun ana klasöründe örneği çalıştır.
-
-```bash
-python scripts/capture.py assets/test-video.html -o video-work
-python scripts/build.py video-work -o video-demo.pptx
-python scripts/report.py video-demo.pptx assets/test-video.html video-work
-```
-
-Sessiz oynatmada bile özgün ses ve dosya bilgileri MP4’ün içinde kalır. Erişilemeyen veya desteklenmeyen bir kaynak sabit kareye dönüşebilir. Rapor bu durumu bildirir. Canlı yayınlar, DRM korumalı içerikler ve özel JavaScript kontrolleri tarayıcıda kalır. Video uyumluluğunu sunumu yapacağın bilgisayarda kontrol et.
-
-</details>
+[Kaynak HTML](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch.html) · [Düzenlenebilir PowerPoint](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch.pptx) · [Çevrimdışı karşılaştırma raporu](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch-report.html)
 
 ## HTML’den PPTX’e hangi öğeler aktarılır?
 
 | HTML sunumunda | PowerPoint’te |
 | --- | --- |
-| HTML video öğesindeki MP4 | PowerPoint’e gömülü, bağımsız oynatma ayarları olan video. |
-| CSS geçişleri ve JavaScript ile hareket eden nesneler | Ölçülen konum, boyut ve dönüş değerleri animasyon karelerine aktarılır. |
-| Bir tıklamayla değişen başlık, kaybolan yazı veya hareket eden şekil | Aynı tıklamaya bağlı efektler birlikte çalışır. Sunumun hızını sen belirlersin. |
-| Başlık, paragraf, liste ve basit veri tablosu | Metni, yazı biçimini ve tablo hücrelerini PowerPoint’te düzenleyebilirsin. |
-| Kutular, çizgiler ve desteklenen SVG çizimleri | Rengini ve boyutunu değiştirebildiğin şekillere dönüşür. |
-| Konuşmacı notları | HTML, JSON veya eski bir PPTX’ten alınabilir. |
-| Canvas, maske ve bulanıklık gibi karmaşık efektler | İlgili öğe görsele dönüşebilir. Seçtiğin bir döngüyü GIF olarak kaydedebilirsin. |
+| Başlıklar, biçimlendirilmiş metinler, listeler ve basit tablolar | Başlıklar, yazı biçimleri ve tablo hücreleri ayrı ayrı düzenlenebilir. |
+| CSS şekilleri, çizgiler, renk geçişleri ve desteklenen SVG çizimleri | Şekillerin boyutunu, dolgusunu ve kenarlığını değiştirebilirsin. |
+| CSS geçişleri ve JavaScript animasyonları | Ölçülen konum, boyut ve dönüş değerleri animasyonun anahtar karelerine aktarılır. |
+| Tıklamayla beliren, hareket eden, değişen veya kaybolan öğeler | Aynı adıma bağlı efektler tek tıklamayla birlikte başlar. |
+| Konuşmacı notları | Notlar ilgili slaytta görünür. JSON veya başka bir PPTX’ten de içe aktarılabilir. |
+| Gömülü medya | MP4, otomatik başlatma, döngü ve tıklamayla oynatma ayarlarıyla sunuma gömülür. |
+| Canvas, maske, bulanıklık ve karmaşık efektler | İlgili öğeyi görsel olarak aktarabilir veya seçtiğin döngüyü hareketli GIF olarak kaydedebilirsin. |
 
-## Paket teslimatı örneğinde neyi doğruladık?
+## HTML’deki hareket PowerPoint’e nasıl aktarılıyor?
 
-İki slaytta üç tıklama grubu ve bir PowerPoint tablosu oluştu. Dosyada resim sayısı sıfır. Rapor, tablo hücreleri dâhil 27 metin öğesinin tamamının düzenlenebilir olduğunu gösterdi.
+Paket ilk tıklamada **320 piksel** ilerliyor. Hızlı başlıyor ve hedefine yaklaşırken yavaşlıyor. SlideKinetics paketin konumunu Chrome’da **53 kez ölçtü**. PowerPoint’te yatay hareket için **20 anahtar kare** oluşturdu. Grafikteki noktalar tarayıcı ölçümlerini, eşkenar dörtgenler PPTX’ten okunan anahtar kareleri gösteriyor.
 
-Chrome ve masaüstü PowerPoint kayıtlarını her ilerlemede eşleştirdik. PowerPoint ilk slaytta sırasıyla 0, 1, 2 ve 3 adımlarını gösterdi. Dördüncü ilerlemede ikinci slayda geçti. Son kareyi oluşturmak için bir kopyadaki tablo hücresini `python-pptx` ile değiştirdik ve sonucu PowerPoint’te görüntüledik.
+![HTML animasyonundan PowerPoint’e hareket aktarımı. 320 piksellik yoldan alınan 53 ölçüm, 20 anahtar kareye dönüşüyor.](examples/motion-tr.svg)
 
-<details>
-<summary>Test ortamı ve kapsamı</summary>
+[Örnek sunumda](examples/dispatch.pptx) **Animasyon Bölmesi**’ni aç. Her tıklamada paket ilerlerken teslimat durumu da güncelleniyor. [Hareket ölçümünün ayrıntıları](references/how-it-works.md)
 
-Bu bilgisayarda paketin Windows testi salt okunur sunumun pencere ayarını değiştiremedi. GIF için geçici kopyayı pencere modunda açtık. Slayt ve animasyon XML’i indirilen örnekle aynıydı. Raporda otomatik oynatıcı kontrolleri “doğrulanamadı” olarak görünüyor. Oynatma kaydını ayrıca aldık.
+## Tabloyu düzenle, kendi temanı uygula
 
-Windows ve Python 3.12 ile üç örnek sunum öz testi geçti. [Sekiz kabul testi grubunda](scripts/acceptance.py) 126 kontrolün tamamı geçti. Video grubunda dosyanın tek bir baytını değiştirdiğimizde ve döngüyü kaldırdığımızda rapor iki hatayı da buldu. Bunlar arasında kayıp nesne, yanlış font, eksik efekt, canlı sayacın yanında değişen metin ve farklı slayt oranları var.
-
-</details>
-
-## Aynı tablo, üç şirket teması
-
-Solda özgün PowerPoint tablosu, sağda üç farklı şablonla oluşturduğumuz sürümler var. Her birinde renkleri ve yazı tiplerini şablondan aldık. İzmir satırındaki **986** değerini her üç sürümde de doğrudan düzenleyebilirsin.
+[İki slaytlık örnekte](examples/dispatch.html) **27 düzenlenebilir metin öğesi, bir PowerPoint tablosu ve üç tıklama grubu** var. Solda özgün tabloyu, sağda üç şirket şablonundan alınan renk ve yazı tiplerini görüyorsun. İzmir satırındaki hücreyi her sürümde düzenleyebilirsin.
 
 ![Soldaki özgün sipariş tablosunun yanında Mulberry, Forest ve Iris temalarının renk ve yazı tipi değişimleri.](examples/powerpoint-themes.gif)
 
-## Kalite raporu hangi farkları yakalar?
+[Şirket temasını uygula](#şirket-şablonunun-renk-ve-fontlarını-nasıl-uygularım)
 
-Test kopyasının ikinci slaydında üst etiketi sildik, başlığı **160 piksel sağa** kaydırdık ve Arial yerine Georgia kullandık. Aşağıdaki görsel, raporun bu slaytta bulduğu üç farkı PowerPoint görüntüleri üzerinde işaretliyor.
+## Sonucu kaynak HTML ile karşılaştır
+
+Çevrimdışı rapor, tarayıcıdaki sunumu, yakalanan nesneleri ve son PPTX dosyasını karşılaştırır. Test kopyasında bir etiketi sildik, başlığı **160 piksel sağa** kaydırdık ve Arial yerine Georgia kullandık. Aşağıdaki görselde `report.json` dosyasındaki üç bulguyu PowerPoint görüntüleri üzerinde işaretledik.
 
 ![Özgün slayt ve test kopyası. Raporda kaybolan etiket, yüzde 12,5 konum farkı ve değişen başlık yazı tipi görülüyor.](examples/report-tr.png)
+
+<details>
+<summary>Örneği nasıl doğruladık ve hangi testleri yaptık?</summary>
+
+Chrome ve masaüstü PowerPoint kayıtlarını her ilerlemede eşleştirdik. PowerPoint ilk slaytta sırasıyla 0, 1, 2 ve 3 adımlarını gösterdi. Bir sonraki ilerlemede ikinci slayt açıldı. Son kare için kopyadaki bir hücreyi `python-pptx` ile değiştirip sonucu PowerPoint’te görüntüledik.
+
+Otomatik Windows testi salt okunur sunumu pencere moduna geçiremedi. Kaydı, slayt ve animasyon XML’i aynı olan geçici bir kopyadan aldık. İndirilebilir raporda otomatik oynatıcı kontrolleri **doğrulanamadı** olarak görünüyor.
+
+Windows ve Python 3.12 ile üç örnek sunumun öz testi ve [sekiz kabul testi grubundaki](scripts/acceptance.py) 126 kontrolün tamamı geçti. Testler tıklama sırasını, eksik nesneleri, yazı tipi değişikliklerini, slayt boyutlarını, temaları, medyayı ve tekrarlanan dönüşümleri kapsıyor.
+
+</details>
+
+<details>
+<summary>Video örneği · Aynı MP4 için farklı oynatma ayarları</summary>
+
+SlideKinetics doğrudan erişilebilen MP4’ü yeniden kodlamadan sunuma gömer. Slayt gösterisinde soldaki video otomatik başlar ve döngüye girer. Sağdaki videoya tıkladığında aynı klip bir kez oynar. Videoya tıklamak slaydı ilerletmez.
+
+![Masaüstü PowerPoint’te aynı MP4 solda otomatik başlayıp tekrarlanıyor, sağda tıklamayı bekliyor ve bir kez oynuyor.](examples/mp4-playback.gif)
+
+[PowerPoint örneği](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/video-demo.pptx) · [Kaynak HTML](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/test-video.html) · [Özgün video](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/mp4/orbit.mp4)
+
+Kaynak örneği açmak için HTML ile videoyu aynı klasöre koy. PowerPoint sunumu tek başına çalışır. GIF’te iki masaüstü PowerPoint kaydını birleştirdik ve tıklama anına işaretçi ekledik.
+
+Sessiz oynatmada da özgün ses ve dosya bilgileri korunur. Erişilemeyen veya desteklenmeyen bir kaynak sabit kareye dönüşürse raporda uyarı görürsün. [Video ayarları ve sınırlar](SKILL.md#embed-html-video)
+
+</details>
 
 ## Codex’te nasıl kullanılır?
 
@@ -98,9 +78,9 @@ Test kopyasının ikinci slaydında üst etiketi sildik, başlığı **160 pikse
 python -m pip install playwright python-pptx fonttools lxml Pillow brotli
 ```
 
-Projendeki `sunum.html` için örnek istek
+Projende `sunum.html` varsa şu isteği deneyebilirsin.
 
-> $slidekinetics-html-to-pptx ile sunum.html dosyasını düzenlenebilir PowerPoint’e çevir. CSS ve JavaScript animasyonlarını yakala. MP4 dosyalarını özgün halleriyle göm. Otomatik oynatma, döngü, tıklama sırası ve konuşmacı notlarını koru. Resme dönüşen öğeleri göster. PPTX’i ve karşılaştırma raporunu ver.
+> $slidekinetics-html-to-pptx ile sunum.html dosyasını PowerPoint’e çevir. Metinleri, şekilleri ve tabloları düzenlenebilir tut. Animasyonları, tıklama sırasını, medyayı ve konuşmacı notlarını koru. Görsele dönüşen veya kontrol etmem gereken öğeleri raporda belirt. PPTX’i ve karşılaştırma raporunu ver.
 
 ## Komut satırında teslimat örneğini çalıştır
 
@@ -131,6 +111,8 @@ python scripts/report.py kurumsal.pptx assets/demo-tr.html work
 `colors` renkleri, `fonts` başlık ve gövde yazı tiplerini, `both` ikisini birlikte uygular. Şirket sunumundaki örnek slaytlar, logolar ve yerleşimler aktarım kapsamı dışındadır. Yeni fontun satırları nasıl etkilediğini rapordan kontrol et.
 
 ## Dönüşümü kontrol et
+
+Klavye ile ilerleyen tek dosyalık HTML sunumları, reveal.js ve Swiper için önce `--probe` ile slayt sayısını ve tıklama adımlarını kontrol et. Özel bir sunumda slaytları `--slides ".my-slide"`, ilerleme tuşunu `--key Space` ile tanımlayabilirsin.
 
 - **Boyut ve yazı tipleri** · Boyut otomatik algılanır. Sabit oranı olmayan sayfalarda varsayılan 1920 × 1080’dir. Elle belirlemek için `--size 1024x768` kullan. Yazı tipi değişimlerini, satır kaymalarını ve taşmaları raporda görebilirsin.
 - **Oynatma** · Windows’ta masaüstü PowerPoint kuruluysa rapor komutuna `--powerpoint` ekleyebilirsin. Ayrı bir pencerede sunumun kopyası açılır. Her kontrolün sonucunu ayrı oku. Sıfır çıkış koduyla tamamlanan raporda da çalıştırılamayan oynatma testleri olabilir.
