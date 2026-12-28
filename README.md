@@ -2,7 +2,7 @@
 
 Turn an animated HTML presentation into an **editable PowerPoint (.pptx)**. SlideKinetics plays your deck in Chrome, measures how objects move, and rebuilds supported motion as PowerPoint keyframes and click sequences. Run it locally as a Codex skill or from the command line.
 
-[Download the skill](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/slidekinetics-html-to-pptx.skill) · [Try the example](#try-the-example) · [Türkçe](README.tr.md)
+[Download the skill](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/slidekinetics-html-to-pptx.skill) · [Try the example](#try-the-example)
 
 ![An HTML deck in Chrome and its converted PowerPoint show side by side. Three clicks move a parcel and change the heading and time. An edit then changes the İzmir order count in the PowerPoint table.](examples/html-to-powerpoint.gif)
 
@@ -36,6 +36,18 @@ In a separate Windows run with Python 3.12, all three bundled self-test decks pa
 
 </details>
 
+## One table, three PowerPoint themes
+
+The original table stays on the left. On the right, three example company templates supply the colors and fonts. The **986** in the İzmir row is an editable table cell in every version. [Apply your own theme](#can-i-use-my-companys-powerpoint-theme)
+
+![The original orders table beside three PowerPoint exports using the Mulberry, Forest and Iris color palettes and typefaces.](examples/powerpoint-themes.gif)
+
+## What can the report catch?
+
+We edited a test copy of slide 2. We removed the label, moved the title **160 pixels to the right** and switched its font from Arial to Georgia. The annotations below show the three findings from `report.json` on the actual PowerPoint renders.
+
+![Slide 2 before and after the test edits. The report found a missing label, a 12.5% shift to the right and a title font change.](examples/report-en.png)
+
 ## Try the example
 
 Download the HTML and PPTX above. Open the HTML in a desktop browser at 1280 × 720 or larger. Start the PPTX in Slide Show mode. Press **Right Arrow** in each window three times, then advance once more. In PowerPoint’s editing view, select the İzmir row and change its order count.
@@ -46,7 +58,7 @@ Unpack the [`.skill` archive](https://github.com/ertekinozturgut/slidekinetics-h
 
 With `slides.html` in your project, try this request.
 
-> Use $slidekinetics-html-to-pptx to convert slides.html to an editable PowerPoint. Keep the click order and speaker notes. Give me the PPTX and an English comparison report. Flag any elements that became pictures.
+> Use $slidekinetics-html-to-pptx to convert slides.html to an editable PowerPoint. Keep the click order and speaker notes. Give me the PPTX and a comparison report. Flag any elements that became pictures.
 
 ### Run from the command line
 
@@ -65,14 +77,14 @@ python scripts/capture.py examples/dispatch.html -o work --probe
 python scripts/capture.py examples/dispatch.html -o work
 python scripts/build.py work -o dispatch.pptx
 python scripts/check.py dispatch.pptx
-python scripts/report.py dispatch.pptx examples/dispatch.html work --lang en
+python scripts/report.py dispatch.pptx examples/dispatch.html work
 ```
 
 The probe should find **2 slides** and **3 click steps on slide 1**. Open `dispatch.pptx` and `work/report/report.html`. For automated checks, read `work/report/report.json`. Use a separate work directory for each deck.
 
 ## How do I check what survived the conversion?
 
-The offline report compares the visible web page, the recorded objects and the finished PowerPoint file. It flags missing objects, font substitutions, changes in line count, overflow, position differences and lost click effects. Choose `--lang en` or `--lang tr`.
+The offline report compares the visible web page, the recorded objects and the finished PowerPoint file. It flags missing objects, font substitutions, changes in line count, overflow, position differences and lost click effects.
 
 - **Windows with desktop PowerPoint** — Add `--powerpoint` to the report command to play a copy in a window. If the player cannot start, check the slide show manually.
 - **Linux** — LibreOffice and Poppler support still comparisons. Live checks also need Python UNO, Xvfb and FFmpeg.
@@ -84,7 +96,7 @@ Yes. Rebuild the same capture with a company presentation as the theme source.
 
 ```bash
 python scripts/build.py work -o branded.pptx --template company.pptx --theme-mode both
-python scripts/report.py branded.pptx examples/dispatch.html work --lang en
+python scripts/report.py branded.pptx examples/dispatch.html work
 ```
 
 Choose `colors`, `fonts` or `both`. SlideKinetics reads the master’s color palette and heading and body fonts. The scope excludes company slides, layouts and logos. Review the report for changed line breaks after applying a new font.
@@ -94,7 +106,7 @@ Choose `colors`, `fonts` or `both`. SlideKinetics reads the master’s color pal
 Start with keyboard-navigable HTML decks, including single-file presentations, reveal.js and Swiper. Check the probe before converting. For a custom deck, pass `--slides ".my-slide"` and the advance key, for example `--key Space`.
 
 - **Slide size** · Automatic detection uses the presentation engine or slide geometry. Fluid pages default to 1920 × 1080. Override with `--size 1024x768`.
-- **Languages and fonts** · HTML language and right-to-left direction guide text layout. Use `--fonts` for local font files and `--font-map` to resolve aliases. Try the [multilingual sample](assets/test-languages.html) or the [Turkish 4:3 deck](assets/demo-tr.html).
+- **Fonts** · Use `--fonts` for local font files and `--font-map` to resolve aliases.
 - **Limits** · Charts drawn on canvas can become images. SVG charts can become shapes. Live counters settle on a value, and hover interactions stay in the browser. Desktop PowerPoint is the playback target.
 
 [All conversion options](SKILL.md) · [How motion is measured](references/how-it-works.md) · [Troubleshooting](references/troubleshooting.md)

@@ -2,13 +2,13 @@
 
 SlideKinetics, HTML sunumunu tarayıcıda oynatır ve nesnelerin hareketini ölçer. Desteklenen efektleri ve tıklama sırasını **düzenlenebilir bir PowerPoint dosyasına (.pptx)** aktarır. Codex skill’i olarak veya komut satırından kendi bilgisayarında kullanabilirsin.
 
-[Skill’i indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/slidekinetics-html-to-pptx.skill) · [Türkçe örneği incele](assets/demo-tr.html) · [English](README.md)
+[Skill’i indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/slidekinetics-html-to-pptx.skill) · [Teslimat örneğini incele](assets/demo-tr.html)
 
 ![Solda Chrome’daki HTML sunumu, sağda masaüstü PowerPoint. Üç tıklamayla paket ilerliyor, başlık ve saat değişiyor. Son karede PowerPoint kopyasındaki İzmir satırı düzenleniyor.](examples/html-to-powerpoint.gif)
 
 **Sarı paketi takip et.** Üç tıklamada paket teslim ediliyor. Dördüncü ilerlemede tablo açılıyor. Son karede PowerPoint kopyasındaki İzmir sipariş sayısını **986’dan 1.015’e** çıkardık. HTML’deki değer hâlâ 986.
 
-[HTML kaynağını indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch.html) · [PPTX’i indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch.pptx) · [Çevrimdışı örnek raporu indir (İngilizce)](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch-report.html)
+[HTML kaynağını indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch.html) · [PPTX’i indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch.pptx) · [Örnek raporu indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/dispatch-report.html)
 
 ## HTML’den PPTX’e hangi öğeler aktarılır?
 
@@ -36,6 +36,18 @@ Windows ve Python 3.12 ile üç örnek sunum öz testi geçti. [Yedi kabul testi
 
 </details>
 
+## Aynı tablo, üç şirket teması
+
+Solda özgün PowerPoint tablosu, sağda üç farklı şablonla oluşturduğumuz sürümler var. Her birinde renkleri ve yazı tiplerini şablondan aldık. İzmir satırındaki **986** değerini her üç sürümde de doğrudan düzenleyebilirsin.
+
+![Soldaki özgün sipariş tablosunun yanında Mulberry, Forest ve Iris temalarının renk ve yazı tipi değişimleri.](examples/powerpoint-themes.gif)
+
+## Kalite raporu hangi farkları yakalar?
+
+Test kopyasının ikinci slaydında üst etiketi sildik, başlığı **160 piksel sağa** kaydırdık ve Arial yerine Georgia kullandık. Aşağıdaki görsel, raporun bu slaytta bulduğu üç farkı PowerPoint görüntüleri üzerinde işaretliyor.
+
+![Özgün slayt ve test kopyası. Raporda kaybolan etiket, yüzde 12,5 konum farkı ve değişen başlık yazı tipi görülüyor.](examples/report-tr.png)
+
 ## Codex’te nasıl kullanılır?
 
 [Skill paketini](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/slidekinetics-html-to-pptx.skill) ZIP olarak açıp içindeki klasörü projenin `.agents/skills/` dizinine yerleştir. Dosya yolu `.agents/skills/slidekinetics-html-to-pptx/SKILL.md` olmalı. Codex’in kullandığı Python ortamında aşağıdaki bağımlılıkları kur. [Codex skill dizinleri](https://developers.openai.com/codex/skills/)
@@ -46,9 +58,9 @@ python -m pip install playwright python-pptx fonttools lxml Pillow brotli
 
 Projendeki `sunum.html` için örnek istek
 
-> $slidekinetics-html-to-pptx ile sunum.html dosyasını düzenlenebilir PowerPoint’e çevir. Tıklama sırasını ve konuşmacı notlarını koru. Resme dönüşen öğeleri göster. PPTX’i ve Türkçe karşılaştırma raporunu ver.
+> $slidekinetics-html-to-pptx ile sunum.html dosyasını düzenlenebilir PowerPoint’e çevir. Tıklama sırasını ve konuşmacı notlarını koru. Resme dönüşen öğeleri göster. PPTX’i ve karşılaştırma raporunu ver.
 
-## Komut satırında Türkçe örneği çalıştır
+## Komut satırında teslimat örneğini çalıştır
 
 Python 3.9 veya üzeri ile Chrome, Edge ya da Chromium kullan. Tarayıcıyı kurman gerekiyorsa `python -m playwright install chromium` komutunu çalıştır. Dönüştürme sırasında sunumdaki JavaScript çalışacağı için güvendiğin HTML dosyalarını kullan.
 
@@ -60,10 +72,10 @@ python scripts/capture.py assets/demo-tr.html -o work --probe
 python scripts/capture.py assets/demo-tr.html -o work
 python scripts/build.py work -o teslimat.pptx
 python scripts/check.py teslimat.pptx
-python scripts/report.py teslimat.pptx assets/demo-tr.html work --lang tr
+python scripts/report.py teslimat.pptx assets/demo-tr.html work
 ```
 
-[Türkçe PPTX’i indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/teslimat.pptx) · [Türkçe raporu indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/teslimat-raporu.html)
+[Teslimat sunumunu indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/teslimat.pptx) · [Teslimat raporunu indir](https://github.com/ertekinozturgut/slidekinetics-html-to-pptx/releases/download/launch/teslimat-raporu.html)
 
 Bu örnekte beş slayt var. İkinci slaytta üç tıklama, dördüncü slaytta canlı sayacın yanında bir tıklama beklenir. `teslimat.pptx` ile `work/report/report.html` dosyalarını aç. Programatik kontrol için `work/report/report.json` çıktısını kullan.
 
@@ -71,7 +83,7 @@ Bu örnekte beş slayt var. İkinci slaytta üç tıklama, dördüncü slaytta c
 
 ```bash
 python scripts/build.py work -o kurumsal.pptx --template sirket.pptx --theme-mode both
-python scripts/report.py kurumsal.pptx assets/demo-tr.html work --lang tr
+python scripts/report.py kurumsal.pptx assets/demo-tr.html work
 ```
 
 `colors` renkleri, `fonts` başlık ve gövde yazı tiplerini, `both` ikisini birlikte uygular. Şirket sunumundaki örnek slaytlar, logolar ve yerleşimler aktarım kapsamı dışındadır. Yeni fontun satırları nasıl etkilediğini rapordan kontrol et.
